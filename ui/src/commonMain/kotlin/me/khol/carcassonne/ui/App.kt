@@ -89,10 +89,7 @@ fun App() {
                     }
                     is Analysis.On -> {
                         SimpleBoard(
-                            board = when (val event = analysis.event) {
-                                is History.Event.TilePlacement -> event.board
-                                is History.Event.Scoring -> event.board
-                            },
+                            board = analysis.event.board,
                             scoringEvent = (analysis.event as? History.Event.Scoring),
                             modifier = Modifier
                         )

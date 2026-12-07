@@ -11,11 +11,13 @@ data class History(
 
     sealed interface Event {
 
+        val board: Board
+
         data class TilePlacement(
             val player: Player,
             val placedTile: PlacedTile,
             val placedFigure: PlacedFigure?,
-            val board: Board,
+            override val board: Board,
         ) : Event
 
         data class Scoring(
@@ -24,7 +26,7 @@ data class History(
             val feature: Feature,
             val figures: Set<PlacedFigure>,
             val points: Int,
-            val board: Board,
+            override val board: Board,
         ) : Event
     }
 }
