@@ -193,7 +193,7 @@ class EngineTest {
 
                 val event = history.events.last()
                 assertIs<History.Event.Scoring>(event)
-                assertEquals(1, event.board.figures.values.flatten().size)
+                assertEquals(2, event.board.figures.values.flatten().size)
 
                 assertEquals(emptyList(), board.figures.getValue(Coordinates(1, 0)))
                 assertEquals(listOf(redFigure), board.figures.getValue(Coordinates(0, -1)))
@@ -209,7 +209,7 @@ class EngineTest {
 
                 val event = history.events.last()
                 assertIs<History.Event.Scoring>(event)
-                assertEquals(0, event.board.figures.values.flatten().size)
+                assertEquals(1, event.board.figures.values.flatten().size)
 
                 assertEquals(emptyList(), board.figures.getValue(Coordinates(1, 0)))
                 assertEquals(emptyList(), board.figures.getValue(Coordinates(0, -1)))

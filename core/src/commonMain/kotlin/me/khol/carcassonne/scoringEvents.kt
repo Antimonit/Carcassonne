@@ -18,7 +18,7 @@ fun scoringEvent(
                     feature = feature,
                     figures = figures,
                     points = points,
-                    board = board.removeFigures(figures),
+                    board = board,
                 )
             }
         }
