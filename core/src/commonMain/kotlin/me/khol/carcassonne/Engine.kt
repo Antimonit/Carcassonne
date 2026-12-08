@@ -32,15 +32,17 @@ class Engine(
         }
     }
 
-    fun placeTile(phase: Phase.PlacingTile, placedTile: PlacedTile) {
+    fun placeTile(placedTile: PlacedTile) {
         _game.update { game ->
+            val phase = game.phase as? Phase.PlacingTile ?: return@update game
             game.copy(phase = phase.copy(placedTile = placedTile))
         }
     }
 
-    fun confirmTilePlacement(phase: Phase.PlacingTile) {
-        val placedTile = phase.placedTile ?: return
+    fun confirmTilePlacement() {
         _game.update { game ->
+            val phase = game.phase as? Phase.PlacingTile ?: return@update game
+            val placedTile = phase.placedTile ?: return@update game
             val scoreAbbotActions =
                 game.board.figures.values.flatten()
                     .filter { it.figure.player == game.currentPlayer }
@@ -61,13 +63,15 @@ class Engine(
         }
     }
 
-    fun placeFigure(phase: Phase.PlacingFigure, placedFigure: PlacedFigure) {
+    fun placeFigure(placedFigure: PlacedFigure) {
         _game.update { game ->
+            val phase = game.phase as? Phase.PlacingFigure ?: return@update game
             game.copy(phase = phase.copy(placedFigure = placedFigure))
         }
     }
 
-    fun confirmFigurePlacement(phase: Phase.PlacingFigure) {
+    fun confirmFigurePlacement() {
+        val phase = _game.value.phase as? Phase.PlacingFigure ?: return
         confirmTurn(
             placedTile = phase.placedTile,
             placedFigure = phase.placedFigure,
@@ -76,9 +80,9 @@ class Engine(
     }
 
     fun confirmAction(action: Phase.PlacingFigure.ConfirmationAction) {
-        val placedTile = (_game.value.phase as Phase.PlacingFigure).placedTile
+        val phase = _game.value.phase as? Phase.PlacingFigure ?: return
         confirmTurn(
-            placedTile = placedTile,
+            placedTile = phase.placedTile,
             placedFigure = null,
             action = action,
         )

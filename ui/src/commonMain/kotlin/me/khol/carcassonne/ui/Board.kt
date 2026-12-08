@@ -42,8 +42,8 @@ import me.khol.carcassonne.validTilePlacements
 fun Board(
     board: Board,
     phase: Phase,
-    onPlaceTile: (Phase.PlacingTile, PlacedTile) -> Unit,
-    onPlaceFigure: (Phase.PlacingFigure, PlacedFigure) -> Unit,
+    onPlaceTile: (PlacedTile) -> Unit,
+    onPlaceFigure: (PlacedFigure) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     GridLayout(
@@ -86,7 +86,7 @@ fun Board(
                         rotatedUiTile = rotatedUiTile,
                         overlay = {
                             TileElementsOverlay(
-                                onElementClick = { onPlaceFigure(phase, it) },
+                                onElementClick = onPlaceFigure,
                                 rotatedUiTile = rotatedUiTile,
                                 validMeeplePlacements = phase.validFigurePlacements,
                             )
@@ -111,7 +111,7 @@ fun Board(
                             modifier = Modifier
                                 .coordinates(placingTile.coordinates)
                                 .clickable {
-                                    onPlaceTile(phase, possibilities[(possibilities.indexOf(placingTile) + 1) % possibilities.size])
+                                    onPlaceTile(possibilities[(possibilities.indexOf(placingTile) + 1) % possibilities.size])
                                 }
                         )
                     }
@@ -126,7 +126,7 @@ fun Board(
                                     .background(Color.Black.copy(alpha = 0.12f))
                                     .coordinates(coordinates)
                                     .clickable {
-                                        onPlaceTile(phase, placedTiles.first())
+                                        onPlaceTile(placedTiles.first())
                                     }
                             )
                         }
@@ -203,8 +203,8 @@ private fun BoardPreview() {
                     tile = tile,
                     validTilePlacements = board.validTilePlacements(tile),
                 ),
-                onPlaceTile = { _, _ -> },
-                onPlaceFigure = { _, _ -> },
+                onPlaceTile = {},
+                onPlaceFigure = {},
             )
         }
     }
@@ -261,8 +261,8 @@ private fun BoardScoringPreview(
                         board = board,
                     )
                 ),
-                onPlaceTile = { _, _ -> },
-                onPlaceFigure = { _, _ -> },
+                onPlaceTile = {},
+                onPlaceFigure = {},
             )
         }
     }

@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.imageResource
 @Composable
 fun FigureSelectionPopupBox(
     phase: Phase.PlacingFigure,
-    onPlaceFigure: (Phase.PlacingFigure, PlacedFigure) -> Unit,
+    onPlaceFigure: (PlacedFigure) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -96,7 +96,7 @@ fun FigureSelectionPopupBox(
 @Composable
 fun FigureSelectionPopup(
     phase: Phase.PlacingFigure,
-    onPlaceFigure: (Phase.PlacingFigure, PlacedFigure) -> Unit,
+    onPlaceFigure: (PlacedFigure) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val placedFigure = phase.placedFigure
@@ -144,7 +144,7 @@ fun FigureSelectionPopup(
                 ) {
                     figures.forEach { figure ->
                         Surface(
-                            onClick = { onPlaceFigure(phase, figure) },
+                            onClick = { onPlaceFigure(figure) },
                             shape = RoundedCornerShape(4.dp),
                             color = if (figure == placedFigure) {
                                 Color.Black.copy(alpha = 0.06f)
@@ -203,7 +203,7 @@ fun FigureSelectionPopupPreview() {
             )
             FigureSelectionPopupBox(
                 phase = game.placingFigure(placedTile, placedFigure),
-                onPlaceFigure = { _, _ -> },
+                onPlaceFigure = {},
                 modifier = Modifier
                     .padding(64.dp)
             ) {

@@ -47,8 +47,8 @@ import me.khol.carcassonne.ui.tile.toUiTile
 fun PhaseHud(
     phase: Phase,
     remainingTilesCount: Int,
-    confirmTilePlacement: (phase: Phase.PlacingTile) -> Unit,
-    confirmFigurePlacement: (phase: Phase.PlacingFigure) -> Unit,
+    confirmTilePlacement: () -> Unit,
+    confirmFigurePlacement: () -> Unit,
     confirmAction: (action: Phase.PlacingFigure.ConfirmationAction) -> Unit,
     undo: () -> Unit,
     onTilesLeftClick: () -> Unit,
@@ -142,7 +142,7 @@ fun PhaseHud(
                         }
 
                         PhaseButton(
-                            onClick = { confirmFigurePlacement(phase) },
+                            onClick = confirmFigurePlacement,
                             modifier = Modifier
                                 .size(tileSize)
                         ) {
@@ -186,7 +186,7 @@ fun PhaseHud(
                             )
                         } else {
                             PhaseButton(
-                                onClick = { confirmTilePlacement(phase) },
+                                onClick = confirmTilePlacement,
                                 modifier = Modifier
                                     .size(tileSize)
                             ) {
