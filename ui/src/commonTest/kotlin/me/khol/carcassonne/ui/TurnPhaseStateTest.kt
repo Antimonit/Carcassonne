@@ -1,11 +1,11 @@
 package me.khol.carcassonne.ui
 
-import me.khol.carcassonne.ConfirmationAction
 import me.khol.carcassonne.Game
 import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.Rotation
+import me.khol.carcassonne.TurnAction
 import me.khol.carcassonne.feature.placed
 import me.khol.carcassonne.fixtures.PlayerFigures
 import me.khol.carcassonne.fixtures.Players
@@ -24,8 +24,7 @@ class TurnPhaseStateTest {
 
     private data class Turn(
         val placedTile: PlacedTile,
-        val placedFigure: PlacedFigure?,
-        val action: ConfirmationAction?,
+        val action: TurnAction,
     )
 
     private val tile = Tiles.Basic.D.tile
@@ -51,8 +50,8 @@ class TurnPhaseStateTest {
     private val playedTurns = mutableListOf<Turn>()
     private val state = TurnPhaseState(
         game = game,
-        playTurn = { placedTile, placedFigure, action ->
-            playedTurns += Turn(placedTile, placedFigure, action)
+        playTurn = { placedTile, action ->
+            playedTurns += Turn(placedTile, action)
         },
     )
 
@@ -99,7 +98,7 @@ class TurnPhaseStateTest {
         state.confirmTilePlacement()
         state.placeFigure(placedFigure)
         state.confirmFigurePlacement()
-        assertEquals(listOf(Turn(placedTile, placedFigure, action = null)), playedTurns)
+        assertEquals(listOf(Turn(placedTile, TurnAction.PlaceFigure(placedFigure))), playedTurns)
     }
 
     @Test
@@ -107,6 +106,6 @@ class TurnPhaseStateTest {
         state.placeTile(placedTile)
         state.confirmTilePlacement()
         state.confirmFigurePlacement()
-        assertEquals(listOf(Turn(placedTile, placedFigure = null, action = null)), playedTurns)
+        assertEquals(listOf(Turn(placedTile, TurnAction.None)), playedTurns)
     }
 }

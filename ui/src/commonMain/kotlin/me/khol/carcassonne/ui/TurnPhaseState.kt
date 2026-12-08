@@ -4,12 +4,12 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import me.khol.carcassonne.ConfirmationAction
 import me.khol.carcassonne.Game
 import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
-import me.khol.carcassonne.confirmationActions
+import me.khol.carcassonne.TurnAction
+import me.khol.carcassonne.scoreAbbotActions
 import me.khol.carcassonne.validFigurePlacements
 
 /**
@@ -21,7 +21,7 @@ import me.khol.carcassonne.validFigurePlacements
 @Stable
 class TurnPhaseState(
     private val game: Game,
-    private val playTurn: (PlacedTile, PlacedFigure?, ConfirmationAction?) -> Unit,
+    private val playTurn: (PlacedTile, TurnAction) -> Unit,
 ) {
 
     var phase: TurnPhase by mutableStateOf(
@@ -59,7 +59,7 @@ class TurnPhaseState(
                 currentPlayer = game.currentPlayer,
                 figureSupply = game.figureSupply,
             ),
-            confirmationActions = game.confirmationActions(),
+            scoreAbbotActions = game.scoreAbbotActions(),
         )
     }
 
@@ -70,11 +70,12 @@ class TurnPhaseState(
 
     fun confirmFigurePlacement() {
         val phase = phase as? TurnPhase.PlacingFigure ?: return
-        playTurn(phase.placedTile, phase.placedFigure, null)
+        val action = phase.placedFigure?.let(TurnAction::PlaceFigure) ?: TurnAction.None
+        playTurn(phase.placedTile, action)
     }
 
-    fun confirmAction(action: ConfirmationAction) {
+    fun confirmAction(action: TurnAction) {
         val phase = phase as? TurnPhase.PlacingFigure ?: return
-        playTurn(phase.placedTile, null, action)
+        playTurn(phase.placedTile, action)
     }
 }

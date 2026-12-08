@@ -1,12 +1,12 @@
 package me.khol.carcassonne.ui
 
-import me.khol.carcassonne.ConfirmationAction
 import me.khol.carcassonne.Coordinates
 import me.khol.carcassonne.History
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.RotatedElement
 import me.khol.carcassonne.Tile
+import me.khol.carcassonne.TurnAction
 
 sealed interface TurnPhase {
 
@@ -35,7 +35,7 @@ sealed interface TurnPhase {
         val validTilePlacements: Map<Coordinates, List<PlacedTile>>,
         val validFigurePlacements: Map<RotatedElement<*>, List<PlacedFigure>>,
         val placedFigure: PlacedFigure? = null,
-        val confirmationActions: List<ConfirmationAction>,
+        val scoreAbbotActions: List<TurnAction.ScoreAbbot>,
     ) : TurnPhase, Undoable {
 
         init {

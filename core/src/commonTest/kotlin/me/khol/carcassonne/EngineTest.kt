@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import me.khol.carcassonne.feature.City
 import me.khol.carcassonne.feature.Road
 import me.khol.carcassonne.feature.placed
+import me.khol.carcassonne.figure.Abbot
 import me.khol.carcassonne.fixtures.PlayerFigures
 import me.khol.carcassonne.fixtures.Players
 import me.khol.carcassonne.tiles.Tiles
@@ -85,9 +86,28 @@ class EngineTest {
         val game = engine.game.value
         engine.playTurn(
             placedTile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0).placed(1, 0),
-            placedFigure = PlacedFigure(
-                placedElement = Tiles.Basic.D.road.rotated(Rotation.ROTATE_0).placed(1, 0),
-                figure = PlayerFigures.greenMeeple,
+            action = TurnAction.PlaceFigure(
+                placedFigure = PlacedFigure(
+                    placedElement = Tiles.Basic.D.road.rotated(Rotation.ROTATE_0).placed(1, 0),
+                    figure = PlayerFigures.greenMeeple,
+                ),
+            ),
+        )
+        testScheduler.runCurrent()
+        assertEquals(game, engine.game.value)
+    }
+
+    @Test
+    fun `a turn scoring an abbot that is not on the board is ignored`() = runTest(dispatcher) {
+        val engine = engine(Tiles.Basic.D.tile, Tiles.Basic.D.tile)
+        val game = engine.game.value
+        engine.playTurn(
+            placedTile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0).placed(1, 0),
+            action = TurnAction.ScoreAbbot(
+                figure = PlacedFigure(
+                    placedElement = Tiles.Basic.A.monastery.rotated(Rotation.ROTATE_0).placed(5, 5),
+                    figure = PlayerFigure(figure = Abbot, player = playerRed),
+                ),
             ),
         )
         testScheduler.runCurrent()
@@ -120,7 +140,7 @@ class EngineTest {
             )
             engine.playTurn(
                 placedTile = tileP.placed(1, 0),
-                placedFigure = greenFigure,
+                action = TurnAction.PlaceFigure(greenFigure),
             )
             awaitItem()
 
@@ -130,7 +150,7 @@ class EngineTest {
             )
             engine.playTurn(
                 placedTile = tileP.placed(0, -1),
-                placedFigure = redFigure,
+                action = TurnAction.PlaceFigure(redFigure),
             )
             with(awaitItem()) {
                 assertIs<Phase.Turn>(phase)

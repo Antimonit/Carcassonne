@@ -28,10 +28,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import me.khol.carcassonne.ConfirmationAction
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlayerFigure
 import me.khol.carcassonne.Rotation
+import me.khol.carcassonne.TurnAction
 import me.khol.carcassonne.feature.placed
 import me.khol.carcassonne.figure.Abbot
 import me.khol.carcassonne.figure.Meeple
@@ -50,7 +50,7 @@ fun PhaseHud(
     remainingTilesCount: Int,
     confirmTilePlacement: () -> Unit,
     confirmFigurePlacement: () -> Unit,
-    confirmAction: (action: ConfirmationAction) -> Unit,
+    confirmAction: (action: TurnAction) -> Unit,
     undo: () -> Unit,
     onTilesLeftClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -106,7 +106,7 @@ fun PhaseHud(
                                 )
                             }
 
-                            phase.confirmationActions.forEach { action ->
+                            phase.scoreAbbotActions.forEach { action ->
                                 PhaseButton(
                                     onClick = { confirmAction(action) },
                                     modifier = Modifier
@@ -115,9 +115,7 @@ fun PhaseHud(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            text = when (action) {
-                                                is ConfirmationAction.ScoreAbbot -> "Score abbot"
-                                            },
+                                            text = "Score abbot",
                                         )
                                     }
                                 }
@@ -258,8 +256,8 @@ private class PhaseParameterProvider : PreviewParameterProvider<TurnPhase> {
             )
         },
         placedFigure = null,
-        confirmationActions = listOf(
-            ConfirmationAction.ScoreAbbot(
+        scoreAbbotActions = listOf(
+            TurnAction.ScoreAbbot(
                 figure = PlacedFigure(
                     placedElement = Tiles.Basic.A.monastery.rotated(Rotation.ROTATE_0).placed(0, 0),
                     figure = PlayerFigure(

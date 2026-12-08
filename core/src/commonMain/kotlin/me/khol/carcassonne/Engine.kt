@@ -25,13 +25,12 @@ class Engine(
 
     fun playTurn(
         placedTile: PlacedTile,
-        placedFigure: PlacedFigure? = null,
-        action: ConfirmationAction? = null,
+        action: TurnAction = TurnAction.None,
     ) {
         scope.launch {
             turnMutex.withLock {
-                if (_game.value.canPlayTurn(placedTile, placedFigure, action)) {
-                    resolveTurn(placedTile, placedFigure, action)
+                if (_game.value.canPlayTurn(placedTile, action)) {
+                    resolveTurn(placedTile, action)
                 }
             }
         }
@@ -39,29 +38,29 @@ class Engine(
 
     private fun Game.canPlayTurn(
         placedTile: PlacedTile,
-        placedFigure: PlacedFigure?,
-        action: ConfirmationAction?,
+        action: TurnAction,
     ): Boolean {
         val turn = phase as? Phase.Turn ?: return false
         if (placedTile !in turn.validTilePlacements[placedTile.coordinates].orEmpty()) return false
-        if (placedFigure != null && action != null) return false
-        if (placedFigure != null) {
-            val validFigurePlacements = board.validFigurePlacements(
-                placedTile = placedTile,
-                currentPlayer = currentPlayer,
-                figureSupply = figureSupply,
-            )
-            if (validFigurePlacements.values.none { placedFigure in it }) return false
+        return when (action) {
+            is TurnAction.None -> true
+            is TurnAction.PlaceFigure -> {
+                val validFigurePlacements = board.validFigurePlacements(
+                    placedTile = placedTile,
+                    currentPlayer = currentPlayer,
+                    figureSupply = figureSupply,
+                )
+                validFigurePlacements.values.any { action.placedFigure in it }
+            }
+            is TurnAction.ScoreAbbot -> action in scoreAbbotActions()
         }
-        if (action != null && action !in confirmationActions()) return false
-        return true
     }
 
     private suspend fun resolveTurn(
         placedTile: PlacedTile,
-        placedFigure: PlacedFigure?,
-        action: ConfirmationAction?,
+        action: TurnAction,
     ) {
+        val placedFigure = (action as? TurnAction.PlaceFigure)?.placedFigure
         var nextGame = _game.value.let { game ->
             val placedBoard = game.board.placeTile(
                 placedTile = placedTile,
@@ -80,7 +79,7 @@ class Engine(
             )
         }
 
-        if (action is ConfirmationAction.ScoreAbbot) {
+        if (action is TurnAction.ScoreAbbot) {
             val feature = nextGame.board.allFeatures.find {
                 it.placedElements.contains(action.figure.placedElement)
             }
