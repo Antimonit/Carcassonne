@@ -20,7 +20,6 @@ import androidx.compose.ui.zIndex
 import me.khol.carcassonne.Board
 import me.khol.carcassonne.Coordinates
 import me.khol.carcassonne.History
-import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.Player
@@ -41,7 +40,7 @@ import me.khol.carcassonne.validTilePlacements
 @Composable
 fun Board(
     board: Board,
-    phase: Phase,
+    phase: TurnPhase,
     onPlaceTile: (PlacedTile) -> Unit,
     onPlaceFigure: (PlacedFigure) -> Unit,
     modifier: Modifier = Modifier,
@@ -56,7 +55,7 @@ fun Board(
             RotatedTile(
                 rotatedUiTile = rotatedUiTile,
                 overlay = {
-                    if (phase is Phase.Scoring)  {
+                    if (phase is TurnPhase.Scoring)  {
                         TileScoringOverlay(
                             coordinates = coordinates,
                             scoringEvent = phase.scoringEvent,
@@ -72,7 +71,7 @@ fun Board(
             )
         }
         when (phase) {
-            is Phase.PlacingFigure -> {
+            is TurnPhase.PlacingFigure -> {
                 val placingTile = phase.placedTile
                 val rotatedUiTile = placingTile.rotatedTile.toUiTile()
                 FigureSelectionPopupBox(
@@ -100,7 +99,7 @@ fun Board(
                     )
                 }
             }
-            is Phase.PlacingTile -> {
+            is TurnPhase.PlacingTile -> {
                 val openSpaces = phase.validTilePlacements
                 phase.placedTile?.let { placingTile ->
                     val possibilities = openSpaces.getValue(placingTile.coordinates)
@@ -133,10 +132,10 @@ fun Board(
                     }
                 }
             }
-            is Phase.Scoring -> {
+            is TurnPhase.Scoring -> {
                 // handled as an overlay
             }
-            Phase.FinalScoring -> Unit
+            TurnPhase.FinalScoring -> Unit
         }
     }
 }
@@ -199,7 +198,7 @@ private fun BoardPreview() {
             val tile = Tiles.Basic.D.tile
             Board(
                 board = board,
-                phase = Phase.PlacingTile(
+                phase = TurnPhase.PlacingTile(
                     tile = tile,
                     validTilePlacements = board.validTilePlacements(tile),
                 ),
@@ -251,7 +250,7 @@ private fun BoardScoringPreview(
                 )
             Board(
                 board = board,
-                phase = Phase.Scoring(
+                phase = TurnPhase.Scoring(
                     History.Event.Scoring(
                         triggerPlayer = Players.green,
                         scoringPlayers = scoringPlayers,

@@ -8,7 +8,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import me.khol.carcassonne.Game
-import me.khol.carcassonne.Phase
 import me.khol.carcassonne.ui.tile.tileSize
 import me.khol.carcassonne.ui.tile.tileSpacing
 import me.khol.carcassonne.validTilePlacements
@@ -16,6 +15,7 @@ import me.khol.carcassonne.validTilePlacements
 @Composable
 fun GamePanningWindow(
     game: Game,
+    phase: TurnPhase,
     modifier: Modifier = Modifier,
     contents: @Composable () -> Unit,
 ) {
@@ -26,10 +26,9 @@ fun GamePanningWindow(
 
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
 
-    val phase = game.phase
-    val isPlacingTile = phase is Phase.PlacingTile
-    val isPlacingFigure = phase is Phase.PlacingFigure
-    val isScoring = phase is Phase.Scoring
+    val isPlacingTile = phase is TurnPhase.PlacingTile
+    val isPlacingFigure = phase is TurnPhase.PlacingFigure
+    val isScoring = phase is TurnPhase.Scoring
     val scoringTarget = if (isScoring) phase.scoringEvent else null
 
     suspend fun scrollToBounds(bounds: Rect) {

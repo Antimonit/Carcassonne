@@ -59,6 +59,12 @@ fun App() {
             )
         }
         val game by engine.game.collectAsState()
+        val phaseState = remember(game) {
+            TurnPhaseState(
+                game = game,
+                playTurn = engine::playTurn,
+            )
+        }
 
         var analysis by remember { mutableStateOf<Analysis>(Analysis.Off) }
 
@@ -74,6 +80,7 @@ fun App() {
         ) {
             GamePanningWindow(
                 game = game,
+                phase = phaseState.phase,
             ) {
                 when (val analysis = analysis) {
                     is Analysis.Off -> {
@@ -82,9 +89,9 @@ fun App() {
                         )
                         Board(
                             board = game.board,
-                            phase = game.phase,
-                            onPlaceTile = engine::placeTile,
-                            onPlaceFigure = engine::placeFigure,
+                            phase = phaseState.phase,
+                            onPlaceTile = phaseState::placeTile,
+                            onPlaceFigure = phaseState::placeFigure,
                         )
                     }
                     is Analysis.On -> {
@@ -126,13 +133,13 @@ fun App() {
                     .align(alignment = Alignment.BottomStart)
             ) {
                 PhaseHud(
-                    phase = game.phase,
+                    phase = phaseState.phase,
                     remainingTilesCount = game.remainingTiles.size,
-                    confirmTilePlacement = engine::confirmTilePlacement,
-                    confirmFigurePlacement = engine::confirmFigurePlacement,
-                    confirmAction = engine::confirmAction,
+                    confirmTilePlacement = phaseState::confirmTilePlacement,
+                    confirmFigurePlacement = phaseState::confirmFigurePlacement,
+                    confirmAction = phaseState::confirmAction,
                     onTilesLeftClick = { remainingTilesDialogOpen = true },
-                    undo = engine::undo,
+                    undo = phaseState::undo,
                     modifier = Modifier
                         .padding(16.dp)
                 )

@@ -8,9 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.khol.carcassonne.figure.Abbot
 
 class Engine(
     initialGame: Game,
@@ -22,76 +20,10 @@ class Engine(
     private val _game = MutableStateFlow(initialGame)
     val game: StateFlow<Game> = _game.asStateFlow()
 
-    fun undo() {
-        _game.update { game ->
-            if (game.phase is Phase.Undoable) {
-                game.copy(phase = game.phase.undo())
-            } else {
-                game
-            }
-        }
-    }
-
-    fun placeTile(placedTile: PlacedTile) {
-        _game.update { game ->
-            val phase = game.phase as? Phase.PlacingTile ?: return@update game
-            game.copy(phase = phase.copy(placedTile = placedTile))
-        }
-    }
-
-    fun confirmTilePlacement() {
-        _game.update { game ->
-            val phase = game.phase as? Phase.PlacingTile ?: return@update game
-            val placedTile = phase.placedTile ?: return@update game
-            val scoreAbbotActions =
-                game.board.figures.values.flatten()
-                    .filter { it.figure.player == game.currentPlayer }
-                    .filter { it.figure.figure == Abbot }
-                    .map { Phase.PlacingFigure.ConfirmationAction.ScoreAbbot(figure = it) }
-            game.copy(
-                phase = Phase.PlacingFigure(
-                    placedTile = placedTile,
-                    validTilePlacements = phase.validTilePlacements,
-                    validFigurePlacements = game.board.validFigurePlacements(
-                        placedTile = placedTile,
-                        currentPlayer = game.currentPlayer,
-                        figureSupply = game.figureSupply,
-                    ),
-                    confirmationActions = scoreAbbotActions,
-                ),
-            )
-        }
-    }
-
-    fun placeFigure(placedFigure: PlacedFigure) {
-        _game.update { game ->
-            val phase = game.phase as? Phase.PlacingFigure ?: return@update game
-            game.copy(phase = phase.copy(placedFigure = placedFigure))
-        }
-    }
-
-    fun confirmFigurePlacement() {
-        val phase = _game.value.phase as? Phase.PlacingFigure ?: return
-        confirmTurn(
-            placedTile = phase.placedTile,
-            placedFigure = phase.placedFigure,
-            action = null,
-        )
-    }
-
-    fun confirmAction(action: Phase.PlacingFigure.ConfirmationAction) {
-        val phase = _game.value.phase as? Phase.PlacingFigure ?: return
-        confirmTurn(
-            placedTile = phase.placedTile,
-            placedFigure = null,
-            action = action,
-        )
-    }
-
-    private fun confirmTurn(
+    fun playTurn(
         placedTile: PlacedTile,
-        placedFigure: PlacedFigure?,
-        action: Phase.PlacingFigure.ConfirmationAction?,
+        placedFigure: PlacedFigure? = null,
+        action: ConfirmationAction? = null,
     ) {
         scope.launch {
             var nextGame = _game.value.let { game ->
@@ -112,7 +44,7 @@ class Engine(
                 )
             }
 
-            if (action is Phase.PlacingFigure.ConfirmationAction.ScoreAbbot) {
+            if (action is ConfirmationAction.ScoreAbbot) {
                 val feature = nextGame.board.allFeatures.find {
                     it.placedElements.contains(action.figure.placedElement)
                 }
@@ -147,7 +79,7 @@ class Engine(
                 it.copy(
                     phase = it.remainingTiles.firstOrNull()
                         ?.let { nextTile ->
-                            Phase.PlacingTile(
+                            Phase.Turn(
                                 tile = nextTile,
                                 validTilePlacements = it.board.validTilePlacements(nextTile),
                             )

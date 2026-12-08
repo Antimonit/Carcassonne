@@ -50,7 +50,7 @@ data class Game(
                 remainingTiles = remainingTiles,
                 board = board,
                 phase = remainingTiles.firstOrNull()?.let {
-                    Phase.PlacingTile(
+                    Phase.Turn(
                         tile = it,
                         validTilePlacements = board.validTilePlacements(it)
                     )

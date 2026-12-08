@@ -15,8 +15,6 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 class EngineTest {
 
@@ -35,81 +33,13 @@ class EngineTest {
         return Engine(
             initialGame = game.copy(
                 remainingTiles = remainingTiles.toList(),
-                phase = Phase.PlacingTile(
+                phase = Phase.Turn(
                     tile = firstTile,
                     validTilePlacements = game.board.validTilePlacements(firstTile),
                 ),
             ),
             dispatcher = dispatcher,
         )
-    }
-
-    @Test
-    fun `undo placing an unplaced tile has no effect`() {
-        val engine = engine(Tiles.Basic.D.tile)
-        assertIs<Phase.PlacingTile>(engine.game.value.phase).also {
-            assertNull(it.placedTile)
-        }
-        engine.undo()
-        assertIs<Phase.PlacingTile>(engine.game.value.phase).also {
-            assertNull(it.placedTile)
-        }
-    }
-
-    @Test
-    fun `undo placing a placed tile`() {
-        val tile = Tiles.Basic.D.tile
-        val placedTile = tile.rotated(Rotation.ROTATE_0).placed(1, 0)
-        val engine = engine(tile)
-        engine.placeTile(
-            placedTile = placedTile,
-        )
-        assertIs<Phase.PlacingTile>(engine.game.value.phase).also {
-            assertNotNull(it.placedTile)
-        }
-        engine.undo()
-        assertIs<Phase.PlacingTile>(engine.game.value.phase).also {
-            assertNull(it.placedTile)
-        }
-    }
-
-    @Test
-    fun `undo placing a meeple`() {
-        val placedTile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0).placed(1, 0)
-        val engine = engine(Tiles.Basic.D.tile)
-        engine.placeTile(
-            placedTile = placedTile,
-        )
-        engine.confirmTilePlacement()
-        engine.placeFigure(
-            placedFigure = PlacedFigure(
-                placedElement = Tiles.Basic.D.road.rotated(Rotation.ROTATE_0).placed(1, 0),
-                figure = PlayerFigures.greenMeeple,
-            )
-        )
-        assertIs<Phase.PlacingFigure>(engine.game.value.phase).also {
-            assertNotNull(it.placedFigure)
-        }
-        engine.undo()
-        assertIs<Phase.PlacingFigure>(engine.game.value.phase).also {
-            assertNull(it.placedFigure)
-        }
-        engine.undo()
-        assertIs<Phase.PlacingTile>(engine.game.value.phase).also {
-            assertNotNull(it.placedTile)
-        }
-        engine.undo()
-        assertIs<Phase.PlacingTile>(engine.game.value.phase).also {
-            assertNull(it.placedTile)
-        }
-    }
-
-    private fun Engine.playTurn(placedTile: PlacedTile, placedFigure: PlacedFigure? = null) {
-        placeTile(placedTile)
-        confirmTilePlacement()
-        placedFigure?.let(::placeFigure)
-        confirmFigurePlacement()
-        dispatcher.scheduler.runCurrent()
     }
 
     @Test
@@ -147,7 +77,7 @@ class EngineTest {
             engine.playTurn(
                 placedTile = tileL.placed(-1, 0)
             )
-            expectMostRecentItem()
+            awaitItem()
 
             val greenFigure = PlacedFigure(
                 placedElement = Tiles.Basic.P.road.rotated(Rotation.ROTATE_180).placed(1, 0),
@@ -157,7 +87,7 @@ class EngineTest {
                 placedTile = tileP.placed(1, 0),
                 placedFigure = greenFigure,
             )
-            expectMostRecentItem()
+            awaitItem()
 
             val redFigure = PlacedFigure(
                 placedElement = Tiles.Basic.P.city.rotated(Rotation.ROTATE_180).placed(0, -1),
@@ -167,10 +97,8 @@ class EngineTest {
                 placedTile = tileP.placed(0, -1),
                 placedFigure = redFigure,
             )
-            with(expectMostRecentItem()) {
-                assertIs<Phase.PlacingTile>(phase).also {
-                    assertNull(it.placedTile)
-                }
+            with(awaitItem()) {
+                assertIs<Phase.Turn>(phase)
                 assertIs<History.Event.TilePlacement>(history.events.last())
             }
             expectNoEvents()
@@ -181,7 +109,7 @@ class EngineTest {
             )
 
             // Zoom on to the green player scoring but do not update scoreboard or history yet.
-            with(expectMostRecentItem()) {
+            with(awaitItem()) {
                 assertIs<Phase.Scoring>(phase)
                 assertContains(phase.scoringEvent.scoringPlayers, Players.green)
                 assertIs<Road>(phase.scoringEvent.feature)
@@ -216,7 +144,7 @@ class EngineTest {
             // Wait for the second scoring to end, update scoreboard and history, and
             // proceed with placing tile.
             with(awaitItem()) {
-                assertIs<Phase.PlacingTile>(phase)
+                assertIs<Phase.Turn>(phase)
 
                 assertEquals(6, scoreboard.getScore(Players.red))
                 assertEquals(4, scoreboard.getScore(Players.green))

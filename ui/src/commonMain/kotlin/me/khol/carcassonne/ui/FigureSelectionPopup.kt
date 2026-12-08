@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirst
 import me.khol.carcassonne.Element
 import me.khol.carcassonne.Game
-import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.PlayerFigure
@@ -51,7 +50,7 @@ import org.jetbrains.compose.resources.imageResource
 
 @Composable
 fun FigureSelectionPopupBox(
-    phase: Phase.PlacingFigure,
+    phase: TurnPhase.PlacingFigure,
     onPlaceFigure: (PlacedFigure) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
@@ -95,7 +94,7 @@ fun FigureSelectionPopupBox(
 
 @Composable
 fun FigureSelectionPopup(
-    phase: Phase.PlacingFigure,
+    phase: TurnPhase.PlacingFigure,
     onPlaceFigure: (PlacedFigure) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -177,7 +176,7 @@ fun FigureSelectionPopup(
 @Composable
 fun FigureSelectionPopupPreview() {
     fun Game.placingFigure(placedTile: PlacedTile, placedFigure: PlacedFigure? = null) =
-        Phase.PlacingFigure(
+        TurnPhase.PlacingFigure(
             placedTile = placedTile,
             validTilePlacements = board.validTilePlacements(placedTile.rotatedTile.tile),
             validFigurePlacements = board.validFigurePlacements(

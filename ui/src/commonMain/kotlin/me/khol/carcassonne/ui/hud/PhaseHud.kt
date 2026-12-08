@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import me.khol.carcassonne.Phase
+import me.khol.carcassonne.ConfirmationAction
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlayerFigure
 import me.khol.carcassonne.Rotation
@@ -40,16 +40,17 @@ import me.khol.carcassonne.placed
 import me.khol.carcassonne.rotated
 import me.khol.carcassonne.tiles.Tiles
 import me.khol.carcassonne.ui.Tile
+import me.khol.carcassonne.ui.TurnPhase
 import me.khol.carcassonne.ui.tile.tileSize
 import me.khol.carcassonne.ui.tile.toUiTile
 
 @Composable
 fun PhaseHud(
-    phase: Phase,
+    phase: TurnPhase,
     remainingTilesCount: Int,
     confirmTilePlacement: () -> Unit,
     confirmFigurePlacement: () -> Unit,
-    confirmAction: (action: Phase.PlacingFigure.ConfirmationAction) -> Unit,
+    confirmAction: (action: ConfirmationAction) -> Unit,
     undo: () -> Unit,
     onTilesLeftClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -89,7 +90,7 @@ fun PhaseHud(
                     .width(IntrinsicSize.Min)
             ) {
                 when (val phase = phase) {
-                    is Phase.PlacingFigure -> {
+                    is TurnPhase.PlacingFigure -> {
                         if (phase.placedFigure == null) {
                             if (phase.validFigurePlacements.values.flatten().isNotEmpty()) {
                                 Text(
@@ -115,7 +116,7 @@ fun PhaseHud(
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
                                             text = when (action) {
-                                                is Phase.PlacingFigure.ConfirmationAction.ScoreAbbot -> "Score abbot"
+                                                is ConfirmationAction.ScoreAbbot -> "Score abbot"
                                             },
                                         )
                                     }
@@ -164,7 +165,7 @@ fun PhaseHud(
                         }
                     }
 
-                    is Phase.PlacingTile -> {
+                    is TurnPhase.PlacingTile -> {
                         PhaseButton(
                             onClick = onTilesLeftClick,
                             modifier = Modifier
@@ -203,7 +204,7 @@ fun PhaseHud(
                         }
                     }
 
-                    Phase.FinalScoring -> {
+                    TurnPhase.FinalScoring -> {
                         Text(
                             text = "No tiles left",
                             style = MaterialTheme.typography.bodyMedium,
@@ -212,7 +213,7 @@ fun PhaseHud(
                         )
                     }
 
-                    is Phase.Scoring -> {
+                    is TurnPhase.Scoring -> {
                         Text(
                             text = "Scoring",
                             style = MaterialTheme.typography.bodyMedium,
@@ -224,20 +225,20 @@ fun PhaseHud(
             }
         }
 
-        if (phase is Phase.Undoable && phase.undo() != phase) {
+        if (phase is TurnPhase.Undoable && phase.undo() != phase) {
             UndoButton(onClick = undo)
         }
     }
 }
 
-private class PhaseParameterProvider : PreviewParameterProvider<Phase> {
+private class PhaseParameterProvider : PreviewParameterProvider<TurnPhase> {
 
     private val previewTile = Tiles.Basic.D.tile
     private val previewRotatedTile = previewTile.rotated(Rotation.ROTATE_180)
     private val previewPlacedTile = previewRotatedTile.placed(1, 0)
     private val previewValidTilePlacements = mapOf(previewPlacedTile.coordinates to listOf(previewPlacedTile))
 
-    private val previewPhasePlacingTileFresh = Phase.PlacingTile(
+    private val previewPhasePlacingTileFresh = TurnPhase.PlacingTile(
         tile = previewTile,
         validTilePlacements = previewValidTilePlacements,
     )
@@ -245,7 +246,7 @@ private class PhaseParameterProvider : PreviewParameterProvider<Phase> {
         placedTile = previewPlacedTile,
     )
 
-    private val previewPhasePlacingFigureFresh = Phase.PlacingFigure(
+    private val previewPhasePlacingFigureFresh = TurnPhase.PlacingFigure(
         placedTile = previewPlacedTile,
         validTilePlacements = previewValidTilePlacements,
         validFigurePlacements = previewRotatedTile.rotatedElements.all().associateWith { rotatedElement ->
@@ -258,7 +259,7 @@ private class PhaseParameterProvider : PreviewParameterProvider<Phase> {
         },
         placedFigure = null,
         confirmationActions = listOf(
-            Phase.PlacingFigure.ConfirmationAction.ScoreAbbot(
+            ConfirmationAction.ScoreAbbot(
                 figure = PlacedFigure(
                     placedElement = Tiles.Basic.A.monastery.rotated(Rotation.ROTATE_0).placed(0, 0),
                     figure = PlayerFigure(
@@ -287,7 +288,7 @@ private class PhaseParameterProvider : PreviewParameterProvider<Phase> {
         else -> null
     }
 
-    override val values = sequenceOf<Phase>(
+    override val values = sequenceOf<TurnPhase>(
         previewPhasePlacingTileFresh,
         previewPhasePlacingTilePlaced,
         previewPhasePlacingFigureFresh,
@@ -299,7 +300,7 @@ private class PhaseParameterProvider : PreviewParameterProvider<Phase> {
 @Composable
 private fun PhaseHudPreview(
     @PreviewParameter(PhaseParameterProvider::class)
-    phase: Phase,
+    phase: TurnPhase,
 ) {
     MaterialTheme {
         Surface {
