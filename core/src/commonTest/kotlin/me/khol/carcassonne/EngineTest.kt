@@ -60,6 +60,41 @@ class EngineTest {
     }
 
     @Test
+    fun `a turn confirmed twice is played once`() = runTest(dispatcher) {
+        val engine = engine(Tiles.Basic.D.tile, Tiles.Basic.D.tile, Tiles.Basic.D.tile)
+        val placedTile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0).placed(1, 0)
+        engine.playTurn(placedTile = placedTile)
+        engine.playTurn(placedTile = placedTile)
+        testScheduler.runCurrent()
+        assertEquals(playerGreen, engine.game.value.currentPlayer)
+        assertEquals(1, engine.game.value.history.events.size)
+    }
+
+    @Test
+    fun `a turn with a tile other than the drawn one is ignored`() = runTest(dispatcher) {
+        val engine = engine(Tiles.Basic.D.tile, Tiles.Basic.D.tile)
+        val game = engine.game.value
+        engine.playTurn(placedTile = Tiles.Basic.L.tile.rotated(Rotation.ROTATE_270).placed(-1, 0))
+        testScheduler.runCurrent()
+        assertEquals(game, engine.game.value)
+    }
+
+    @Test
+    fun `a turn with a figure of another player is ignored`() = runTest(dispatcher) {
+        val engine = engine(Tiles.Basic.D.tile, Tiles.Basic.D.tile)
+        val game = engine.game.value
+        engine.playTurn(
+            placedTile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0).placed(1, 0),
+            placedFigure = PlacedFigure(
+                placedElement = Tiles.Basic.D.road.rotated(Rotation.ROTATE_0).placed(1, 0),
+                figure = PlayerFigures.greenMeeple,
+            ),
+        )
+        testScheduler.runCurrent()
+        assertEquals(game, engine.game.value)
+    }
+
+    @Test
     fun `placing a tile scores all features`() = runTest(dispatcher) {
         val tileL = Tiles.Basic.L.tile.rotated(Rotation.ROTATE_270)
         val tileP = Tiles.Basic.P.tile.rotated(Rotation.ROTATE_180)
