@@ -59,7 +59,7 @@ class TurnPhaseState(
                 currentPlayer = game.currentPlayer,
                 figureSupply = game.figureSupply,
             ),
-            scoreAbbotActions = game.turnActions(placedTile).filterIsInstance<TurnAction.ScoreAbbot>(),
+            turnActions = game.turnActions(placedTile),
         )
     }
 

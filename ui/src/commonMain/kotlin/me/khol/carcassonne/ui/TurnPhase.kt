@@ -35,7 +35,7 @@ sealed interface TurnPhase {
         val validTilePlacements: Map<Coordinates, List<PlacedTile>>,
         val validFigurePlacements: Map<RotatedElement<*>, List<PlacedFigure>>,
         val placedFigure: PlacedFigure? = null,
-        val scoreAbbotActions: List<TurnAction.ScoreAbbot>,
+        val turnActions: List<TurnAction>,
     ) : TurnPhase, Undoable {
 
         init {

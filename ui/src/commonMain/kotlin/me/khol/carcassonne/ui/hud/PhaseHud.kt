@@ -106,23 +106,30 @@ fun PhaseHud(
                                 )
                             }
 
-                            phase.scoreAbbotActions.forEach { action ->
-                                PhaseButton(
-                                    onClick = { confirmAction(action) },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(tileSize / 2)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = "Score abbot",
-                                        )
-                                    }
+                            phase.turnActions.forEach { action ->
+                                val text = when (action) {
+                                    is TurnAction.None -> null
+                                    is TurnAction.PlaceFigure -> null
+                                    is TurnAction.ScoreAbbot -> "Score abbot"
                                 }
-                                Text(
-                                    text = "or",
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
+                                if (text != null) {
+                                    PhaseButton(
+                                        onClick = { confirmAction(action) },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(tileSize / 2)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = text,
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = "or",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
                             }
                         } else {
                             if (phase.validFigurePlacements.values.flatten().isNotEmpty()) {
@@ -256,7 +263,7 @@ private class PhaseParameterProvider : PreviewParameterProvider<TurnPhase> {
             )
         },
         placedFigure = null,
-        scoreAbbotActions = listOf(
+        turnActions = listOf(
             TurnAction.ScoreAbbot(
                 figure = PlacedFigure(
                     placedElement = Tiles.Basic.A.monastery.rotated(Rotation.ROTATE_0).placed(0, 0),

@@ -185,7 +185,7 @@ fun FigureSelectionPopupPreview() {
                 figureSupply = figureSupply,
             ),
             placedFigure = placedFigure,
-            scoreAbbotActions = emptyList(),
+            turnActions = emptyList(),
         )
 
     MaterialTheme {
