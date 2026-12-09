@@ -9,7 +9,7 @@ import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.TurnAction
-import me.khol.carcassonne.scoreAbbotActions
+import me.khol.carcassonne.turnActions
 import me.khol.carcassonne.validFigurePlacements
 
 /**
@@ -59,7 +59,7 @@ class TurnPhaseState(
                 currentPlayer = game.currentPlayer,
                 figureSupply = game.figureSupply,
             ),
-            scoreAbbotActions = game.scoreAbbotActions(),
+            scoreAbbotActions = game.turnActions(placedTile).filterIsInstance<TurnAction.ScoreAbbot>(),
         )
     }
 

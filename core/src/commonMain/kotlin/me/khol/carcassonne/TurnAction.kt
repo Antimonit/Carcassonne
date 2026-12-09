@@ -19,9 +19,20 @@ sealed interface TurnAction {
 }
 
 /**
- * The abbots the current player can score on their turn.
+ * The actions the current player can choose from after placing the drawn tile as [placedTile].
  */
-fun Game.scoreAbbotActions(): List<TurnAction.ScoreAbbot> =
+fun Game.turnActions(placedTile: PlacedTile): List<TurnAction> =
+    listOf(TurnAction.None) + placeFigureActions(placedTile) + scoreAbbotActions()
+
+private fun Game.placeFigureActions(placedTile: PlacedTile): List<TurnAction.PlaceFigure> =
+    board.validFigurePlacements(
+        placedTile = placedTile,
+        currentPlayer = currentPlayer,
+        figureSupply = figureSupply,
+    ).values.flatten()
+        .map { TurnAction.PlaceFigure(placedFigure = it) }
+
+private fun Game.scoreAbbotActions(): List<TurnAction.ScoreAbbot> =
     board.figures.values.flatten()
         .filter { it.figure.player == currentPlayer }
         .filter { it.figure.figure == Abbot }

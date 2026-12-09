@@ -42,18 +42,7 @@ class Engine(
     ): Boolean {
         val turn = phase as? Phase.Turn ?: return false
         if (placedTile !in turn.validTilePlacements[placedTile.coordinates].orEmpty()) return false
-        return when (action) {
-            is TurnAction.None -> true
-            is TurnAction.PlaceFigure -> {
-                val validFigurePlacements = board.validFigurePlacements(
-                    placedTile = placedTile,
-                    currentPlayer = currentPlayer,
-                    figureSupply = figureSupply,
-                )
-                validFigurePlacements.values.any { action.placedFigure in it }
-            }
-            is TurnAction.ScoreAbbot -> action in scoreAbbotActions()
-        }
+        return action in turnActions(placedTile)
     }
 
     private suspend fun resolveTurn(
