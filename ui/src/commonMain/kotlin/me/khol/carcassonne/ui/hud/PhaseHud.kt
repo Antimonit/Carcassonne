@@ -235,9 +235,19 @@ private class PhaseParameterProvider : PreviewParameterProvider<Phase> {
     private val previewTile = Tiles.Basic.D.tile
     private val previewRotatedTile = previewTile.rotated(Rotation.ROTATE_180)
     private val previewPlacedTile = previewRotatedTile.placed(1, 0)
+    private val previewValidTilePlacements = mapOf(previewPlacedTile.coordinates to listOf(previewPlacedTile))
+
+    private val previewPhasePlacingTileFresh = Phase.PlacingTile(
+        tile = previewTile,
+        validTilePlacements = previewValidTilePlacements,
+    )
+    private val previewPhasePlacingTilePlaced = previewPhasePlacingTileFresh.copy(
+        placedTile = previewPlacedTile,
+    )
+
     private val previewPhasePlacingFigureFresh = Phase.PlacingFigure(
         placedTile = previewPlacedTile,
-        validTilePlacements = emptyMap(),
+        validTilePlacements = previewValidTilePlacements,
         validFigurePlacements = previewRotatedTile.rotatedElements.all().associateWith { rotatedElement ->
             listOf(
                 PlacedFigure(
@@ -278,8 +288,8 @@ private class PhaseParameterProvider : PreviewParameterProvider<Phase> {
     }
 
     override val values = sequenceOf<Phase>(
-        Phase.PlacingTile(tile = previewTile, validTilePlacements = emptyMap()),
-        Phase.PlacingTile(tile = previewTile, validTilePlacements = emptyMap(), placedTile = previewPlacedTile),
+        previewPhasePlacingTileFresh,
+        previewPhasePlacingTilePlaced,
         previewPhasePlacingFigureFresh,
         previewPhasePlacingFigurePlaced,
     )
