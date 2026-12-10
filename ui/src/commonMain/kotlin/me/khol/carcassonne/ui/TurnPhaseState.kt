@@ -11,6 +11,7 @@ import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.TurnAction
 import me.khol.carcassonne.turnActions
 import me.khol.carcassonne.validFigurePlacements
+import me.khol.carcassonne.validTilePlacements
 
 /**
  * Holds the [phase] to show for the [game], along with what the current player picks for their
@@ -28,7 +29,7 @@ class TurnPhaseState(
         value = when (val gamePhase = game.phase) {
             is Phase.Turn -> TurnPhase.PlacingTile(
                 tile = gamePhase.tile,
-                validTilePlacements = gamePhase.validTilePlacements,
+                validTilePlacements = game.board.validTilePlacements(gamePhase.tile),
             )
             is Phase.Scoring -> TurnPhase.Scoring(
                 scoringEvent = gamePhase.scoringEvent,

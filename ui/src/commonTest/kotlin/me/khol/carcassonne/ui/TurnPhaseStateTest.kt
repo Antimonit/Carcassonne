@@ -18,7 +18,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import me.khol.carcassonne.validTilePlacements
 
 class TurnPhaseStateTest {
 
@@ -42,7 +41,6 @@ class TurnPhaseStateTest {
         game.copy(
             phase = Phase.Turn(
                 tile = tile,
-                validTilePlacements = game.board.validTilePlacements(tile),
             ),
         )
     }

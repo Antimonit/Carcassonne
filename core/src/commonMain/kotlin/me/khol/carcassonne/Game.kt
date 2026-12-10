@@ -52,7 +52,6 @@ data class Game(
                 phase = remainingTiles.firstOrNull()?.let {
                     Phase.Turn(
                         tile = it,
-                        validTilePlacements = board.validTilePlacements(it)
                     )
                 } ?: Phase.FinalScoring,
                 history = History(events = emptyList()),

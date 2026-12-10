@@ -41,8 +41,10 @@ class Engine(
         action: TurnAction,
     ): Boolean {
         val turn = phase as? Phase.Turn ?: return false
-        if (placedTile !in turn.validTilePlacements[placedTile.coordinates].orEmpty()) return false
-        return action in turnActions(placedTile)
+        val validTilePlacements = board.validTilePlacements(turn.tile).values.flatten()
+        if (placedTile !in validTilePlacements) return false
+        val validTurnActions = turnActions(placedTile)
+        return action in validTurnActions
     }
 
     private suspend fun resolveTurn(
@@ -105,7 +107,6 @@ class Engine(
                     ?.let { nextTile ->
                         Phase.Turn(
                             tile = nextTile,
-                            validTilePlacements = it.board.validTilePlacements(nextTile),
                         )
                     }
                     ?: Phase.FinalScoring,

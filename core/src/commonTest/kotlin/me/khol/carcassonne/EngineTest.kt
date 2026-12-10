@@ -36,7 +36,6 @@ class EngineTest {
                 remainingTiles = remainingTiles.toList(),
                 phase = Phase.Turn(
                     tile = firstTile,
-                    validTilePlacements = game.board.validTilePlacements(firstTile),
                 ),
             ),
             dispatcher = dispatcher,
@@ -76,6 +75,15 @@ class EngineTest {
         val engine = engine(Tiles.Basic.D.tile, Tiles.Basic.D.tile)
         val game = engine.game.value
         engine.playTurn(placedTile = Tiles.Basic.L.tile.rotated(Rotation.ROTATE_270).placed(-1, 0))
+        testScheduler.runCurrent()
+        assertEquals(game, engine.game.value)
+    }
+
+    @Test
+    fun `a turn with a tile that does not match its neighbors is ignored`() = runTest(dispatcher) {
+        val engine = engine(Tiles.Basic.A.tile, Tiles.Basic.D.tile)
+        val game = engine.game.value
+        engine.playTurn(placedTile = Tiles.Basic.A.tile.rotated(Rotation.ROTATE_0).placed(1, 0))
         testScheduler.runCurrent()
         assertEquals(game, engine.game.value)
     }
