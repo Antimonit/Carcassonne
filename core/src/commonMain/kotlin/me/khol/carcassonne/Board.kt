@@ -89,17 +89,19 @@ data class Board(
         )
     }
 
-    fun validTilePlacements(tile: Tile): Map<Coordinates, List<PlacedTile>> =
-        openSpaces
-            .associateWith { centerSpace -> validTileRotations(centerSpace, tile) }
-            .filterValues { it.isNotEmpty() }
-
     fun removeFigures(figures: Set<PlacedFigure>): Board = copy(
         figures = this.figures.mapValues { (_, placedFigures) ->
             placedFigures - figures
         }
     )
 }
+
+fun Board.validTilePlacements(
+    tile: Tile
+): Map<Coordinates, List<PlacedTile>> =
+    openSpaces
+        .associateWith { centerSpace -> validTileRotations(centerSpace, tile) }
+        .filterValues { it.isNotEmpty() }
 
 fun Board.validTileRotations(
     centerSpace: Coordinates,

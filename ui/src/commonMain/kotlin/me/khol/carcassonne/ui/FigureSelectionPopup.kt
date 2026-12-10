@@ -46,6 +46,7 @@ import me.khol.carcassonne.rotated
 import me.khol.carcassonne.tiles.Tiles
 import me.khol.carcassonne.tiles.basicTileset
 import me.khol.carcassonne.validFigurePlacements
+import me.khol.carcassonne.validTilePlacements
 import org.jetbrains.compose.resources.imageResource
 
 @Composable

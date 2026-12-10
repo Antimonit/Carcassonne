@@ -36,6 +36,7 @@ import me.khol.carcassonne.ui.GridScope.coordinates
 import me.khol.carcassonne.ui.tile.tileSize
 import me.khol.carcassonne.ui.tile.tileSpacing
 import me.khol.carcassonne.ui.tile.toUiTile
+import me.khol.carcassonne.validTilePlacements
 
 @Composable
 fun Board(
