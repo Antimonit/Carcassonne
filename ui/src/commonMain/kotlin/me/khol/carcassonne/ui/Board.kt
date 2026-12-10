@@ -200,7 +200,7 @@ private fun BoardPreview() {
                 board = board,
                 phase = Phase.PlacingTile(
                     tile = tile,
-                    validTilePlacements = board.possibleSpacesForTile(tile),
+                    validTilePlacements = board.validTilePlacements(tile),
                 ),
                 onPlaceTile = { _, _ -> },
                 onPlaceFigure = { _, _ -> },

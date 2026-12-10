@@ -69,7 +69,7 @@ data class Board(
         require(coordinates in openSpaces) {
             "Cannot place tile ${tile.name} at $coordinates as it is not connected to the rest of the board."
         }
-        require(rotatedTile.placed(coordinates) in possibleSpacesForTile(tile).getOrElse(coordinates) { emptyList() }) {
+        require(rotatedTile.placed(coordinates) in validTilePlacements(tile).getOrElse(coordinates) { emptyList() }) {
             "Cannot place tile ${tile.name} at $coordinates as it does not match edges with one or more neighbors."
         }
 
@@ -86,7 +86,7 @@ data class Board(
         )
     }
 
-    fun possibleSpacesForTile(tile: Tile): Map<Coordinates, List<PlacedTile>> =
+    fun validTilePlacements(tile: Tile): Map<Coordinates, List<PlacedTile>> =
         openSpaces
             .associateWith { centerSpace -> validTileRotations(centerSpace, tile) }
             .filterValues { it.isNotEmpty() }

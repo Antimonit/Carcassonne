@@ -75,7 +75,7 @@ fun GamePanningWindow(
             scrollToBounds(bounds)
 
         } else if (isPlacingTile && containerSize != IntSize.Zero) {
-            val keys = game.board.possibleSpacesForTile(phase.tile).keys + game.board.tiles.keys
+            val keys = game.board.validTilePlacements(phase.tile).keys + game.board.tiles.keys
             val bounds = Rect(
                 left = keys.minOf { it.x } * spacing,
                 top = keys.minOf { it.y } * spacing,

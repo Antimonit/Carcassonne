@@ -52,7 +52,7 @@ data class Game(
                 phase = remainingTiles.firstOrNull()?.let {
                     Phase.PlacingTile(
                         tile = it,
-                        validTilePlacements = board.possibleSpacesForTile(it)
+                        validTilePlacements = board.validTilePlacements(it)
                     )
                 } ?: Phase.FinalScoring,
                 history = History(events = emptyList()),

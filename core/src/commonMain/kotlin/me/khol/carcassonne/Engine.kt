@@ -147,7 +147,7 @@ class Engine(
                         ?.let { nextTile ->
                             Phase.PlacingTile(
                                 tile = nextTile,
-                                validTilePlacements = it.board.possibleSpacesForTile(nextTile),
+                                validTilePlacements = it.board.validTilePlacements(nextTile),
                             )
                         }
                         ?: Phase.FinalScoring,

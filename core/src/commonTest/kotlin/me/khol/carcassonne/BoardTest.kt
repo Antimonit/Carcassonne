@@ -11,7 +11,7 @@ internal class BoardTest {
     fun `possible spaces for a tile`() {
         val board = Board.starting(startingTile = Tiles.Basic.D.tile)
         val newTile = Tiles.Basic.A.tile
-        board.possibleSpacesForTile(newTile).run {
+        board.validTilePlacements(newTile).run {
             assertEquals(
                 expected = setOf(
                     Coordinates(x = +0, y = +1),
@@ -45,7 +45,7 @@ internal class BoardTest {
                 Coordinates(x = 1, y = 1),
                 Coordinates(x = 0, y = 2),
             ),
-            actual = newBoard.possibleSpacesForTile(newTile).keys,
+            actual = newBoard.validTilePlacements(newTile).keys,
         )
     }
 

@@ -91,14 +91,14 @@ class EngineTest {
     private fun Game.placingTile(tile: Tile, placedTile: PlacedTile? = null) =
         Phase.PlacingTile(
             tile = tile,
-            validTilePlacements = board.possibleSpacesForTile(tile),
+            validTilePlacements = board.validTilePlacements(tile),
             placedTile = placedTile,
         )
 
     private fun Game.placingFigure(placedTile: PlacedTile, placedFigure: PlacedFigure? = null) =
         Phase.PlacingFigure(
             placedTile = placedTile,
-            validTilePlacements = board.possibleSpacesForTile(placedTile.rotatedTile.tile),
+            validTilePlacements = board.validTilePlacements(placedTile.rotatedTile.tile),
             validFigurePlacements = board.validFigurePlacements(
                 placedTile = placedTile,
                 currentPlayer = currentPlayer,
