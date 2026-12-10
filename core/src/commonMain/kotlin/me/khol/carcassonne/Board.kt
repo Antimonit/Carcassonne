@@ -12,6 +12,9 @@ import me.khol.carcassonne.feature.getFieldFeatures
 import me.khol.carcassonne.feature.getGardenFeatures
 import me.khol.carcassonne.feature.getMonasteryFeatures
 import me.khol.carcassonne.feature.getRoadFeatures
+import me.khol.carcassonne.feature.placed
+import me.khol.carcassonne.figure.Abbot
+import me.khol.carcassonne.figure.Meeple
 
 data class Board(
     val tiles: Map<Coordinates, RotatedTile>,
@@ -121,6 +124,29 @@ fun Board.validTileRotations(
             right?.let { rotatedEdges.right == it },
         ).all { it }
     }.map { it.placed(centerSpace) }
+}
+
+fun Board.validFigurePlacements(
+    placedTile: PlacedTile,
+    currentPlayer: Player,
+    figureSupply: FigureSupply,
+): Map<RotatedElement<*>, List<PlacedFigure>> {
+    val coordinates = placedTile.coordinates
+    val rotatedTile = placedTile.rotatedTile
+
+    val boardWithTile = copy(
+        tiles = tiles + (coordinates to rotatedTile),
+    )
+
+    return rotatedTile.rotatedElements.all().associateWith { rotatedElement ->
+        val placedElement = rotatedElement.placed(coordinates)
+        val feature = boardWithTile.elementToFeature(placedElement)
+        listOf(Meeple, Abbot/*, LargeMeeple, Mayor, Pig, Builder*/)
+            .filter { figure -> figure.canBePlaced(feature, currentPlayer) }
+            .filter { figure -> figureSupply.canPlace(currentPlayer, figure) }
+            .map { PlayerFigure(figure = it, player = currentPlayer) }
+            .map { PlacedFigure(placedElement = placedElement, figure = it) }
+    }
 }
 
 fun Board.checkOccupiedFeatures(placedFigure: PlacedFigure) {

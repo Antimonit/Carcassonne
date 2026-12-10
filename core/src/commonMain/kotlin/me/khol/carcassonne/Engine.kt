@@ -10,9 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.khol.carcassonne.feature.placed
 import me.khol.carcassonne.figure.Abbot
-import me.khol.carcassonne.figure.Meeple
 
 class Engine(
     initialGame: Game,
@@ -172,29 +170,6 @@ class Engine(
                 ),
             )
         }
-    }
-}
-
-fun Board.validFigurePlacements(
-    placedTile: PlacedTile,
-    currentPlayer: Player,
-    figureSupply: FigureSupply,
-): Map<RotatedElement<*>, List<PlacedFigure>> {
-    val coordinates = placedTile.coordinates
-    val rotatedTile = placedTile.rotatedTile
-
-    val boardWithTile = copy(
-        tiles = tiles + (coordinates to rotatedTile),
-    )
-
-    return rotatedTile.rotatedElements.all().associateWith { rotatedElement ->
-        val placedElement = rotatedElement.placed(coordinates)
-        val feature = boardWithTile.elementToFeature(placedElement)
-        listOf(Meeple, Abbot/*, LargeMeeple, Mayor, Pig, Builder*/)
-            .filter { figure -> figure.canBePlaced(feature, currentPlayer) }
-            .filter { figure -> figureSupply.canPlace(currentPlayer, figure) }
-            .map { PlayerFigure(figure = it, player = currentPlayer) }
-            .map { PlacedFigure(placedElement = placedElement, figure = it) }
     }
 }
 
