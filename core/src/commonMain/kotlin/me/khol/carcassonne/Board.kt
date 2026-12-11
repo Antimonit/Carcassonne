@@ -13,8 +13,6 @@ import me.khol.carcassonne.feature.getGardenFeatures
 import me.khol.carcassonne.feature.getMonasteryFeatures
 import me.khol.carcassonne.feature.getRoadFeatures
 import me.khol.carcassonne.feature.placed
-import me.khol.carcassonne.figure.Abbot
-import me.khol.carcassonne.figure.Meeple
 
 data class Board(
     val tiles: Map<Coordinates, RotatedTile>,
@@ -143,7 +141,7 @@ fun Board.validFigurePlacements(
     return rotatedTile.rotatedElements.all().associateWith { rotatedElement ->
         val placedElement = rotatedElement.placed(coordinates)
         val feature = boardWithTile.elementToFeature(placedElement)
-        listOf(Meeple, Abbot/*, LargeMeeple, Mayor, Pig, Builder*/)
+        figureSupply.getCounts(currentPlayer).keys
             .filter { figure -> figure.canBePlaced(feature, currentPlayer) }
             .filter { figure -> figureSupply.canPlace(currentPlayer, figure) }
             .map { PlayerFigure(figure = it, player = currentPlayer) }

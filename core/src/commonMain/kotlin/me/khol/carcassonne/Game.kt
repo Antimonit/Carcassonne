@@ -1,12 +1,8 @@
 package me.khol.carcassonne
 
 import me.khol.carcassonne.figure.Abbot
-import me.khol.carcassonne.figure.Builder
 import me.khol.carcassonne.figure.Figure
-import me.khol.carcassonne.figure.LargeMeeple
-import me.khol.carcassonne.figure.Mayor
 import me.khol.carcassonne.figure.Meeple
-import me.khol.carcassonne.figure.Pig
 import me.khol.carcassonne.tiles.Tileset
 import kotlin.random.Random
 
@@ -33,6 +29,10 @@ data class Game(
             tilesets: List<Tileset>,
             startingTile: Tile,
             players: List<Player>,
+            maxFigureCounts: Map<Figure, Int> = mapOf(
+                Meeple to 7,
+                Abbot to 1,
+            ),
             random: Random = Random,
         ): Game {
             val tiles = tilesets.flatMap { tileSet ->
@@ -56,14 +56,7 @@ data class Game(
                 } ?: Phase.FinalScoring,
                 history = History(events = emptyList()),
                 players = players,
-                maxFigureCounts = mapOf(
-                    Meeple to 7,
-                    Abbot to 1,
-                    LargeMeeple to 1,
-                    Mayor to 1,
-                    Pig to 1,
-                    Builder to 1,
-                ),
+                maxFigureCounts = maxFigureCounts,
                 scoreboard = Scoreboard(players),
                 currentPlayer = players.first(),
             )
