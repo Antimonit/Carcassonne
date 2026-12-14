@@ -64,7 +64,7 @@ fun TileFiguresOverlay(
                     filterQuality = FilterQuality.High,
                     modifier = Modifier
                         .zIndex(1f + figurePlacement.y)
-                        .size(40.dp)
+                        .size(54.dp)
                         .align(Alignment.Center)
                         .offset(tileSize * (figurePlacement.x - 0.5f), tileSize * (figurePlacement.y - 0.5f))
                         .rotate(-rotatedUiTile.rotation.degrees)
@@ -105,10 +105,49 @@ fun Figure.drawable(
         Player.Color.Red -> Res.drawable.figure_abbot_red
         Player.Color.Yellow -> Res.drawable.figure_abbot_yellow
     }
-    Builder -> TODO()
-    Pig -> TODO()
-    LargeMeeple -> TODO()
-    Mayor -> TODO()
+    Builder -> when (player.color) {
+        Player.Color.Black -> Res.drawable.figure_builder_black
+        Player.Color.Blue -> Res.drawable.figure_builder_blue
+        Player.Color.Green -> Res.drawable.figure_builder_green
+        Player.Color.Pink -> Res.drawable.figure_builder_pink
+        Player.Color.Red -> Res.drawable.figure_builder_red
+        Player.Color.Yellow -> Res.drawable.figure_builder_yellow
+    }
+    Pig -> when (player.color) {
+        Player.Color.Black -> Res.drawable.figure_pig_black
+        Player.Color.Blue -> Res.drawable.figure_pig_blue
+        Player.Color.Green -> Res.drawable.figure_pig_green
+        Player.Color.Pink -> Res.drawable.figure_pig_pink
+        Player.Color.Red -> Res.drawable.figure_pig_red
+        Player.Color.Yellow -> Res.drawable.figure_pig_yellow
+    }
+    LargeMeeple -> if (isField) {
+        when (player.color) {
+            Player.Color.Black -> Res.drawable.figure_large_farmer_black
+            Player.Color.Blue -> Res.drawable.figure_large_farmer_blue
+            Player.Color.Green -> Res.drawable.figure_large_farmer_green
+            Player.Color.Pink -> Res.drawable.figure_large_farmer_pink
+            Player.Color.Red -> Res.drawable.figure_large_farmer_red
+            Player.Color.Yellow -> Res.drawable.figure_large_farmer_yellow
+        }
+    } else {
+        when (player.color) {
+            Player.Color.Black -> Res.drawable.figure_large_meeple_black
+            Player.Color.Blue -> Res.drawable.figure_large_meeple_blue
+            Player.Color.Green -> Res.drawable.figure_large_meeple_green
+            Player.Color.Pink -> Res.drawable.figure_large_meeple_pink
+            Player.Color.Red -> Res.drawable.figure_large_meeple_red
+            Player.Color.Yellow -> Res.drawable.figure_large_meeple_yellow
+        }
+    }
+    Mayor -> when (player.color) {
+        Player.Color.Black -> Res.drawable.figure_mayor_black
+        Player.Color.Blue -> Res.drawable.figure_mayor_blue
+        Player.Color.Green -> Res.drawable.figure_mayor_green
+        Player.Color.Pink -> Res.drawable.figure_mayor_pink
+        Player.Color.Red -> Res.drawable.figure_mayor_red
+        Player.Color.Yellow -> Res.drawable.figure_mayor_yellow
+    }
 }
 
 @Preview
