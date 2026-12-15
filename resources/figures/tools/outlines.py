@@ -1,6 +1,6 @@
 """Used by outline_from_silhouette.py: mirror symmetry and writing an outline SVG from a mask."""
 import numpy as np
-import potrace
+import potrace  # the package to install is "potracer"; "potrace" is a different library
 from scipy import ndimage
 
 MARGIN = 5
