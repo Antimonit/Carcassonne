@@ -106,7 +106,7 @@ class Engine(
                         )
                     }
                     ?: Phase.FinalScoring,
-                currentPlayer = it.players.nextOf(it.currentPlayer),
+                currentPlayer = it.config.players.nextOf(it.currentPlayer),
             )
         }
     }

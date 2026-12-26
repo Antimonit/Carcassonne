@@ -111,7 +111,7 @@ fun App() {
                     onDismissRequest = { remainingTilesDialogOpen = false },
                 ) {
                     RemainingTilesDialogContent(
-                        allTiles = game.tiles,
+                        allTiles = game.config.tiles,
                         remainingTiles = game.remainingTiles,
                     )
                 }

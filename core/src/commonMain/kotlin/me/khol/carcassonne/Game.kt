@@ -7,20 +7,18 @@ import me.khol.carcassonne.tiles.Tileset
 import kotlin.random.Random
 
 data class Game(
-    val tiles: List<Tile>,
+    val config: GameConfig,
     val remainingTiles: List<Tile>,
     val board: Board,
     val phase: Phase,
     val history: History,
-    val players: List<Player>,
-    val maxFigureCounts: Map<Figure, Int>,
     val scoreboard: Scoreboard,
     val currentPlayer: Player,
 ) {
 
     val figureSupply: FigureSupply = board.figureSupply(
-        players = players,
-        maxFigureCounts = maxFigureCounts,
+        players = config.players,
+        maxFigureCounts = config.maxFigureCounts,
     )
 
     companion object {
@@ -46,7 +44,11 @@ data class Game(
             val remainingTiles = tiles.minus(startingTile).shuffled(random)
             val board = Board.starting(startingTile = startingTile)
             return Game(
-                tiles = tiles,
+                config = GameConfig(
+                    players = players,
+                    tiles = tiles,
+                    maxFigureCounts = maxFigureCounts,
+                ),
                 remainingTiles = remainingTiles,
                 board = board,
                 phase = remainingTiles.firstOrNull()?.let {
@@ -55,8 +57,6 @@ data class Game(
                     )
                 } ?: Phase.FinalScoring,
                 history = History(events = emptyList()),
-                players = players,
-                maxFigureCounts = maxFigureCounts,
                 scoreboard = Scoreboard(players),
                 currentPlayer = players.first(),
             )

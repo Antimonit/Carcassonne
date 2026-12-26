@@ -40,7 +40,7 @@ fun PlayerListHud(
             .padding(top = 16.dp)
             .width(IntrinsicSize.Max)
     ) {
-        game.players.forEach { player ->
+        game.config.players.forEach { player ->
             val isActive = game.currentPlayer == player
             val playerColor = player.color.uiColor()
             val playerOnColor = player.color.uiOnColor()
