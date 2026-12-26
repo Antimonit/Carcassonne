@@ -39,8 +39,10 @@ class TurnPhaseStateTest {
         players = listOf(Players.green, Players.red),
     ).let { game ->
         game.copy(
-            phase = Phase.Turn(
-                tile = tile,
+            state = game.state.copy(
+                phase = Phase.Turn(
+                    tile = tile,
+                ),
             ),
         )
     }

@@ -22,12 +22,12 @@ class GameTest {
     @Test
     fun `remove only a single copy of the starting tile even if it contains multiple copies`() {
         assertTrue(tileset.tileCounts.first { it.tile == startingTile }.count >= 2)
-        assertEquals(tileset.tileCounts.sumOf { it.count } - 1, game.remainingTiles.size)
+        assertEquals(tileset.tileCounts.sumOf { it.count } - 1, game.state.remainingTiles.size)
     }
 
     @Test
     fun `remainingBoardSpaceCounts returns counts for all open spaces`() {
-        val counts = game.remainingBoardSpaceCounts()
+        val counts = game.state.remainingBoardSpaceCounts()
 
         assertEquals(4, counts.size)
         assertTrue(counts.values.all { it >= 0 })
@@ -35,8 +35,8 @@ class GameTest {
 
     @Test
     fun `remainingBoardSpaceCounts returns empty map when no remaining tiles`() {
-        val game = game.copy(remainingTiles = emptyList())
-        val counts = game.remainingBoardSpaceCounts()
+        val game = game.copy(state = game.state.copy(remainingTiles = emptyList()))
+        val counts = game.state.remainingBoardSpaceCounts()
 
         assertEquals(4, counts.size)
         assertTrue(counts.values.all { it == 0 })
@@ -44,8 +44,8 @@ class GameTest {
 
     @Test
     fun `remainingBoardSpaceCounts can not return more than the number of remaining tiles`() {
-        val game = game.copy(remainingTiles = game.remainingTiles.take(5))
-        val counts = game.remainingBoardSpaceCounts()
+        val game = game.copy(state = game.state.copy(remainingTiles = game.state.remainingTiles.take(5)))
+        val counts = game.state.remainingBoardSpaceCounts()
 
         assertEquals(4, counts.size)
         assertTrue(counts.values.all { it <= 5 })

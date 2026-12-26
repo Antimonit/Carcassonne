@@ -7,14 +7,14 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
-import me.khol.carcassonne.Game
+import me.khol.carcassonne.Board
 import me.khol.carcassonne.ui.tile.tileSize
 import me.khol.carcassonne.ui.tile.tileSpacing
 import me.khol.carcassonne.validTilePlacements
 
 @Composable
 fun GamePanningWindow(
-    game: Game,
+    board: Board,
     phase: TurnPhase,
     modifier: Modifier = Modifier,
     contents: @Composable () -> Unit,
@@ -75,7 +75,7 @@ fun GamePanningWindow(
             scrollToBounds(bounds)
 
         } else if (isPlacingTile && containerSize != IntSize.Zero) {
-            val keys = game.board.validTilePlacements(phase.tile).keys + game.board.tiles.keys
+            val keys = board.validTilePlacements(phase.tile).keys + board.tiles.keys
             val bounds = Rect(
                 left = keys.minOf { it.x } * spacing,
                 top = keys.minOf { it.y } * spacing,

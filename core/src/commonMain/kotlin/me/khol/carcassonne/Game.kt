@@ -8,15 +8,11 @@ import kotlin.random.Random
 
 data class Game(
     val config: GameConfig,
-    val remainingTiles: List<Tile>,
-    val board: Board,
-    val phase: Phase,
+    val state: GameState,
     val history: History,
-    val scoreboard: Scoreboard,
-    val currentPlayer: Player,
 ) {
 
-    val figureSupply: FigureSupply = board.figureSupply(
+    val figureSupply: FigureSupply = state.board.figureSupply(
         players = config.players,
         maxFigureCounts = config.maxFigureCounts,
     )
@@ -49,25 +45,19 @@ data class Game(
                     tiles = tiles,
                     maxFigureCounts = maxFigureCounts,
                 ),
-                remainingTiles = remainingTiles,
-                board = board,
-                phase = remainingTiles.firstOrNull()?.let {
-                    Phase.Turn(
-                        tile = it,
-                    )
-                } ?: Phase.FinalScoring,
+                state = GameState(
+                    board = board,
+                    scoreboard = Scoreboard(players),
+                    remainingTiles = remainingTiles,
+                    phase = remainingTiles.firstOrNull()?.let {
+                        Phase.Turn(
+                            tile = it,
+                        )
+                    } ?: Phase.FinalScoring,
+                    currentPlayer = players.first(),
+                ),
                 history = History(events = emptyList()),
-                scoreboard = Scoreboard(players),
-                currentPlayer = players.first(),
             )
-        }
-    }
-
-    fun remainingBoardSpaceCounts(): Map<Coordinates, Int> {
-        return board.openSpaces.associateWith { centerSpace ->
-            remainingTiles.count { tile ->
-                board.validTileRotations(centerSpace, tile).isNotEmpty()
-            }
         }
     }
 }

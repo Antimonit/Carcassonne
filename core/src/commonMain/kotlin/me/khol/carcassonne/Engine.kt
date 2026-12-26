@@ -40,8 +40,8 @@ class Engine(
         placedTile: PlacedTile,
         action: TurnAction,
     ): Boolean {
-        val turn = phase as? Phase.Turn ?: return false
-        val validTilePlacements = board.validTilePlacements(turn.tile).values.flatten()
+        val turn = state.phase as? Phase.Turn ?: return false
+        val validTilePlacements = state.board.validTilePlacements(turn.tile).values.flatten()
         if (placedTile !in validTilePlacements) return false
         val validTurnActions = turnActions(placedTile)
         return action in validTurnActions
@@ -53,33 +53,36 @@ class Engine(
     ) {
         val placedFigure = (action as? TurnAction.PlaceFigure)?.placedFigure
         var nextGame = _game.value.let { game ->
-            val placedBoard = game.board.placeTile(
+            val state = game.state
+            val placedBoard = state.board.placeTile(
                 placedTile = placedTile,
                 placedFigures = listOfNotNull(placedFigure),
             )
             val tilePlacementEvent = History.Event.TilePlacement(
-                player = game.currentPlayer,
+                player = state.currentPlayer,
                 placedTile = placedTile,
                 placedFigure = placedFigure,
                 board = placedBoard.copy(),
             )
             game.copy(
-                board = placedBoard,
-                remainingTiles = game.remainingTiles.drop(1),
+                state = state.copy(
+                    board = placedBoard,
+                    remainingTiles = state.remainingTiles.drop(1),
+                ),
                 history = game.history.addEvent(tilePlacementEvent),
             )
         }
 
         if (action is TurnAction.ScoreAbbot) {
-            val feature = nextGame.board.elementToFeature(action.figure.placedElement)
+            val feature = nextGame.state.board.elementToFeature(action.figure.placedElement)
 
             val scoringEvent = History.Event.Scoring(
-                triggerPlayer = nextGame.currentPlayer,
-                scoringPlayers = setOf(nextGame.currentPlayer),
+                triggerPlayer = nextGame.state.currentPlayer,
+                scoringPlayers = setOf(nextGame.state.currentPlayer),
                 feature = feature,
                 figures = setOf(action.figure),
                 points = feature.points(endGame = true)!!,
-                board = nextGame.board,
+                board = nextGame.state.board,
             )
             nextGame = nextGame.animateScoring(scoringEvent)
         }
@@ -89,41 +92,48 @@ class Engine(
         // the board, such as removing meeples.
         do {
             val scoringEvent = scoringEvent(
-                board = nextGame.board,
-                currentPlayer = nextGame.currentPlayer,
+                board = nextGame.state.board,
+                currentPlayer = nextGame.state.currentPlayer,
             )
             if (scoringEvent != null) {
                 nextGame = nextGame.animateScoring(scoringEvent)
             }
         } while (scoringEvent != null)
 
-        _game.value = nextGame.let {
-            it.copy(
-                phase = it.remainingTiles.firstOrNull()
-                    ?.let { nextTile ->
-                        Phase.Turn(
-                            tile = nextTile,
-                        )
-                    }
-                    ?: Phase.FinalScoring,
-                currentPlayer = it.config.players.nextOf(it.currentPlayer),
+        _game.value = nextGame.let { game ->
+            val state = game.state
+            game.copy(
+                state = state.copy(
+                    phase = state.remainingTiles.firstOrNull()
+                        ?.let { nextTile ->
+                            Phase.Turn(
+                                tile = nextTile,
+                            )
+                        }
+                        ?: Phase.FinalScoring,
+                    currentPlayer = game.config.players.nextOf(state.currentPlayer),
+                ),
             )
         }
     }
 
     private suspend fun Game.animateScoring(scoringEvent: History.Event.Scoring): Game {
         _game.value = this.copy(
-            phase = Phase.Scoring(scoringEvent),
+            state = state.copy(
+                phase = Phase.Scoring(scoringEvent),
+            ),
         )
         delay(2500)
         return _game.value.let {
             it.copy(
-                board = it.board.removeFigures(scoringEvent.figures),
-                history = it.history.addEvent(scoringEvent),
-                scoreboard = it.scoreboard.addScores(
-                    players = scoringEvent.scoringPlayers,
-                    points = scoringEvent.points,
+                state = it.state.copy(
+                    board = it.state.board.removeFigures(scoringEvent.figures),
+                    scoreboard = it.state.scoreboard.addScores(
+                        players = scoringEvent.scoringPlayers,
+                        points = scoringEvent.points,
+                    ),
                 ),
+                history = it.history.addEvent(scoringEvent),
             )
         }
     }

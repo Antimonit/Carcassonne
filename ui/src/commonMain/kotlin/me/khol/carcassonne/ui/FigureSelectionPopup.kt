@@ -178,10 +178,10 @@ fun FigureSelectionPopupPreview() {
     fun Game.placingFigure(placedTile: PlacedTile, placedFigure: PlacedFigure? = null) =
         TurnPhase.PlacingFigure(
             placedTile = placedTile,
-            validTilePlacements = board.validTilePlacements(placedTile.rotatedTile.tile),
-            validFigurePlacements = board.validFigurePlacements(
+            validTilePlacements = state.board.validTilePlacements(placedTile.rotatedTile.tile),
+            validFigurePlacements = state.board.validFigurePlacements(
                 placedTile = placedTile,
-                currentPlayer = currentPlayer,
+                currentPlayer = state.currentPlayer,
                 figureSupply = figureSupply,
             ),
             placedFigure = placedFigure,

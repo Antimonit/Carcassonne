@@ -41,7 +41,7 @@ fun PlayerListHud(
             .width(IntrinsicSize.Max)
     ) {
         game.config.players.forEach { player ->
-            val isActive = game.currentPlayer == player
+            val isActive = game.state.currentPlayer == player
             val playerColor = player.color.uiColor()
             val playerOnColor = player.color.uiOnColor()
             val elevation by animateDpAsState(if (isActive) 8.dp else 0.dp)
@@ -64,7 +64,7 @@ fun PlayerListHud(
                         .padding(vertical = 8.dp)
                         .padding(start = 96.dp, end = 16.dp)
                 ) {
-                    val score = game.scoreboard.getScore(player)
+                    val score = game.state.scoreboard.getScore(player)
                     val figureCounts = game.figureSupply.getCounts(player)
                     // TODO: Show other figure types too
                     val remainingMeeples = figureCounts.getValue(Meeple)

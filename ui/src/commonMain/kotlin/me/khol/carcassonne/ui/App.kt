@@ -59,6 +59,7 @@ fun App() {
             )
         }
         val game by engine.game.collectAsState()
+        val state = game.state
         val phaseState = remember(game) {
             TurnPhaseState(
                 game = game,
@@ -79,16 +80,16 @@ fun App() {
             background = background,
         ) {
             GamePanningWindow(
-                game = game,
+                board = state.board,
                 phase = phaseState.phase,
             ) {
                 when (val analysis = analysis) {
                     is Analysis.Off -> {
                         RemainingBoardSpaceCountsHints(
-                            game = game,
+                            state = state,
                         )
                         Board(
-                            board = game.board,
+                            board = state.board,
                             phase = phaseState.phase,
                             onPlaceTile = phaseState::placeTile,
                             onPlaceFigure = phaseState::placeFigure,
@@ -112,7 +113,7 @@ fun App() {
                 ) {
                     RemainingTilesDialogContent(
                         allTiles = game.config.tiles,
-                        remainingTiles = game.remainingTiles,
+                        remainingTiles = state.remainingTiles,
                     )
                 }
             }
@@ -134,7 +135,7 @@ fun App() {
             ) {
                 PhaseHud(
                     phase = phaseState.phase,
-                    remainingTilesCount = game.remainingTiles.size,
+                    remainingTilesCount = state.remainingTiles.size,
                     confirmTilePlacement = phaseState::confirmTilePlacement,
                     confirmFigurePlacement = phaseState::confirmFigurePlacement,
                     confirmAction = phaseState::confirmAction,

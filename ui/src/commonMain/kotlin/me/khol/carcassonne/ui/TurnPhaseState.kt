@@ -26,10 +26,10 @@ class TurnPhaseState(
 ) {
 
     var phase: TurnPhase by mutableStateOf(
-        value = when (val gamePhase = game.phase) {
+        value = when (val gamePhase = game.state.phase) {
             is Phase.Turn -> TurnPhase.PlacingTile(
                 tile = gamePhase.tile,
-                validTilePlacements = game.board.validTilePlacements(gamePhase.tile),
+                validTilePlacements = game.state.board.validTilePlacements(gamePhase.tile),
             )
             is Phase.Scoring -> TurnPhase.Scoring(
                 scoringEvent = gamePhase.scoringEvent,
@@ -55,9 +55,9 @@ class TurnPhaseState(
         this.phase = TurnPhase.PlacingFigure(
             placedTile = placedTile,
             validTilePlacements = phase.validTilePlacements,
-            validFigurePlacements = game.board.validFigurePlacements(
+            validFigurePlacements = game.state.board.validFigurePlacements(
                 placedTile = placedTile,
-                currentPlayer = game.currentPlayer,
+                currentPlayer = game.state.currentPlayer,
                 figureSupply = game.figureSupply,
             ),
             turnActions = game.turnActions(placedTile),

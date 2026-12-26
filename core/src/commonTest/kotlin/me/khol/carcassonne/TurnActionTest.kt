@@ -48,14 +48,15 @@ class TurnActionTest {
         assertEquals(emptyList(), game.turnActions(placedTile).filterIsInstance<TurnAction.ScoreAbbot>())
 
         val gameWithAbbot = game.copy(
-            board = game.board.placeTile(
-                placedTile = Tiles.Basic.A.tile.rotated(Rotation.ROTATE_0).placed(0, 1),
-                placedFigures = listOf(abbot),
+            state = game.state.copy(
+                board = game.state.board.placeTile(
+                    placedTile = Tiles.Basic.A.tile.rotated(Rotation.ROTATE_0).placed(0, 1),
+                    placedFigures = listOf(abbot),
+                ),
             ),
         )
         assertContains(gameWithAbbot.turnActions(placedTile), TurnAction.ScoreAbbot(figure = abbot))
-        assertFalse(
-            TurnAction.ScoreAbbot(figure = abbot) in gameWithAbbot.copy(currentPlayer = Players.green).turnActions(placedTile)
-        )
+        val greenTurn = gameWithAbbot.copy(state = gameWithAbbot.state.copy(currentPlayer = Players.green))
+        assertFalse(TurnAction.ScoreAbbot(figure = abbot) in greenTurn.turnActions(placedTile))
     }
 }

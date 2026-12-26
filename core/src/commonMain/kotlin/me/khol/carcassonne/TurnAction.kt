@@ -25,15 +25,15 @@ fun Game.turnActions(placedTile: PlacedTile): List<TurnAction> =
     listOf(TurnAction.None) + placeFigureActions(placedTile) + scoreAbbotActions()
 
 private fun Game.placeFigureActions(placedTile: PlacedTile): List<TurnAction.PlaceFigure> =
-    board.validFigurePlacements(
+    state.board.validFigurePlacements(
         placedTile = placedTile,
-        currentPlayer = currentPlayer,
+        currentPlayer = state.currentPlayer,
         figureSupply = figureSupply,
     ).values.flatten()
         .map { TurnAction.PlaceFigure(placedFigure = it) }
 
 private fun Game.scoreAbbotActions(): List<TurnAction.ScoreAbbot> =
-    board.figures.values.flatten()
-        .filter { it.figure.player == currentPlayer }
+    state.board.figures.values.flatten()
+        .filter { it.figure.player == state.currentPlayer }
         .filter { it.figure.figure == Abbot }
         .map { TurnAction.ScoreAbbot(figure = it) }

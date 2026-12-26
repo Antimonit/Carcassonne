@@ -33,9 +33,11 @@ class EngineTest {
         val firstTile = remainingTiles.first()
         return Engine(
             initialGame = game.copy(
-                remainingTiles = remainingTiles.toList(),
-                phase = Phase.Turn(
-                    tile = firstTile,
+                state = game.state.copy(
+                    remainingTiles = remainingTiles.toList(),
+                    phase = Phase.Turn(
+                        tile = firstTile,
+                    ),
                 ),
             ),
             dispatcher = dispatcher,
@@ -45,18 +47,18 @@ class EngineTest {
     @Test
     fun `placing a tile changes the current player`() = runTest(dispatcher) {
         val engine = engine(Tiles.Basic.D.tile, Tiles.Basic.D.tile, Tiles.Basic.D.tile)
-        assertEquals(playerRed, engine.game.value.currentPlayer)
+        assertEquals(playerRed, engine.game.value.state.currentPlayer)
         val tile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0)
         engine.playTurn(
             placedTile = tile.placed(1, 0)
         )
         testScheduler.runCurrent()
-        assertEquals(playerGreen, engine.game.value.currentPlayer)
+        assertEquals(playerGreen, engine.game.value.state.currentPlayer)
         engine.playTurn(
             placedTile = tile.placed(2, 0)
         )
         testScheduler.runCurrent()
-        assertEquals(playerRed, engine.game.value.currentPlayer)
+        assertEquals(playerRed, engine.game.value.state.currentPlayer)
     }
 
     @Test
@@ -66,7 +68,7 @@ class EngineTest {
         engine.playTurn(placedTile = placedTile)
         engine.playTurn(placedTile = placedTile)
         testScheduler.runCurrent()
-        assertEquals(playerGreen, engine.game.value.currentPlayer)
+        assertEquals(playerGreen, engine.game.value.state.currentPlayer)
         assertEquals(1, engine.game.value.history.events.size)
     }
 
@@ -161,7 +163,7 @@ class EngineTest {
                 action = TurnAction.PlaceFigure(redFigure),
             )
             with(awaitItem()) {
-                assertIs<Phase.Turn>(phase)
+                assertIs<Phase.Turn>(state.phase)
                 assertIs<History.Event.TilePlacement>(history.events.last())
             }
             expectNoEvents()
@@ -173,51 +175,51 @@ class EngineTest {
 
             // Zoom on to the green player scoring but do not update scoreboard or history yet.
             with(awaitItem()) {
-                assertIs<Phase.Scoring>(phase)
-                assertContains(phase.scoringEvent.scoringPlayers, Players.green)
-                assertIs<Road>(phase.scoringEvent.feature)
+                assertIs<Phase.Scoring>(state.phase)
+                assertContains(state.phase.scoringEvent.scoringPlayers, Players.green)
+                assertIs<Road>(state.phase.scoringEvent.feature)
 
-                assertEquals(0, scoreboard.getScore(Players.red))
-                assertEquals(0, scoreboard.getScore(Players.green))
+                assertEquals(0, state.scoreboard.getScore(Players.red))
+                assertEquals(0, state.scoreboard.getScore(Players.green))
 
                 assertIs<History.Event.TilePlacement>(history.events.last())
 
-                assertEquals(listOf(greenFigure), board.figures.getValue(Coordinates(1, 0)))
-                assertEquals(listOf(redFigure), board.figures.getValue(Coordinates(0, -1)))
+                assertEquals(listOf(greenFigure), state.board.figures.getValue(Coordinates(1, 0)))
+                assertEquals(listOf(redFigure), state.board.figures.getValue(Coordinates(0, -1)))
             }
 
             // Wait for the first scoring to end, update scoreboard and history, and
             // immediately proceed to zoom on the red player scoring.
             with(awaitItem()) {
-                assertIs<Phase.Scoring>(phase)
-                assertContains(phase.scoringEvent.scoringPlayers, Players.red)
-                assertIs<City>(phase.scoringEvent.feature)
+                assertIs<Phase.Scoring>(state.phase)
+                assertContains(state.phase.scoringEvent.scoringPlayers, Players.red)
+                assertIs<City>(state.phase.scoringEvent.feature)
 
-                assertEquals(0, scoreboard.getScore(Players.red))
-                assertEquals(4, scoreboard.getScore(Players.green))
+                assertEquals(0, state.scoreboard.getScore(Players.red))
+                assertEquals(4, state.scoreboard.getScore(Players.green))
 
                 val event = history.events.last()
                 assertIs<History.Event.Scoring>(event)
                 assertEquals(2, event.board.figures.values.flatten().size)
 
-                assertEquals(emptyList(), board.figures.getValue(Coordinates(1, 0)))
-                assertEquals(listOf(redFigure), board.figures.getValue(Coordinates(0, -1)))
+                assertEquals(emptyList(), state.board.figures.getValue(Coordinates(1, 0)))
+                assertEquals(listOf(redFigure), state.board.figures.getValue(Coordinates(0, -1)))
             }
 
             // Wait for the second scoring to end, update scoreboard and history, and
             // proceed with placing tile.
             with(awaitItem()) {
-                assertIs<Phase.Turn>(phase)
+                assertIs<Phase.Turn>(state.phase)
 
-                assertEquals(6, scoreboard.getScore(Players.red))
-                assertEquals(4, scoreboard.getScore(Players.green))
+                assertEquals(6, state.scoreboard.getScore(Players.red))
+                assertEquals(4, state.scoreboard.getScore(Players.green))
 
                 val event = history.events.last()
                 assertIs<History.Event.Scoring>(event)
                 assertEquals(1, event.board.figures.values.flatten().size)
 
-                assertEquals(emptyList(), board.figures.getValue(Coordinates(1, 0)))
-                assertEquals(emptyList(), board.figures.getValue(Coordinates(0, -1)))
+                assertEquals(emptyList(), state.board.figures.getValue(Coordinates(1, 0)))
+                assertEquals(emptyList(), state.board.figures.getValue(Coordinates(0, -1)))
             }
         }
     }

@@ -21,7 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import me.khol.carcassonne.Game
+import me.khol.carcassonne.GameState
 import me.khol.carcassonne.ui.generated.resources.Res
 import me.khol.carcassonne.ui.generated.resources.cross
 import me.khol.carcassonne.ui.tile.tileSize
@@ -29,13 +29,13 @@ import me.khol.carcassonne.ui.tile.tileSpacing
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun RemainingBoardSpaceCountsHints(game: Game) {
+fun RemainingBoardSpaceCountsHints(state: GameState) {
     GridLayout(
         cellSize = tileSize,
         cellSpacing = tileSpacing,
     ) {
-        if (game.remainingTiles.isNotEmpty()) {
-            val counts = remember(game) { game.remainingBoardSpaceCounts() }
+        if (state.remainingTiles.isNotEmpty()) {
+            val counts = remember(state) { state.remainingBoardSpaceCounts() }
             counts.forEach { [coordinates, size] ->
                 key(coordinates) {
                     Box(
