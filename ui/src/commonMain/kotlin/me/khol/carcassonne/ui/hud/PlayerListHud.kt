@@ -22,7 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import me.khol.carcassonne.Game
+import me.khol.carcassonne.GameState
 import me.khol.carcassonne.figure.Meeple
 import me.khol.carcassonne.ui.generated.resources.Res
 import me.khol.carcassonne.ui.generated.resources.ic_meeple_outline
@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun PlayerListHud(
-    game: Game,
+    state: GameState,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -40,8 +40,8 @@ fun PlayerListHud(
             .padding(top = 16.dp)
             .width(IntrinsicSize.Max)
     ) {
-        game.config.players.forEach { player ->
-            val isActive = game.state.currentPlayer == player
+        state.config.players.forEach { player ->
+            val isActive = state.currentPlayer == player
             val playerColor = player.color.uiColor()
             val playerOnColor = player.color.uiOnColor()
             val elevation by animateDpAsState(if (isActive) 8.dp else 0.dp)
@@ -64,8 +64,8 @@ fun PlayerListHud(
                         .padding(vertical = 8.dp)
                         .padding(start = 96.dp, end = 16.dp)
                 ) {
-                    val score = game.state.scoreboard.getScore(player)
-                    val figureCounts = game.figureSupply.getCounts(player)
+                    val score = state.scoreboard.getScore(player)
+                    val figureCounts = state.figureSupply.getCounts(player)
                     // TODO: Show other figure types too
                     val remainingMeeples = figureCounts.getValue(Meeple)
                     Text(

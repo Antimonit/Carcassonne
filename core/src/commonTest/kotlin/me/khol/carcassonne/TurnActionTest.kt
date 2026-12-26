@@ -13,11 +13,11 @@ import kotlin.test.assertFalse
 
 class TurnActionTest {
 
-    private val game = Game.new(
+    private val state = Game.new(
         tilesets = listOf(basicTileset),
         startingTile = Tiles.Basic.D.tile,
         players = listOf(Players.red, Players.green),
-    )
+    ).state
     private val placedTile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0).placed(1, 0)
 
     private fun meepleOnRoad(figure: PlayerFigure) = TurnAction.PlaceFigure(
@@ -29,12 +29,12 @@ class TurnActionTest {
 
     @Test
     fun `placing the tile without any action is always possible`() {
-        assertContains(game.turnActions(placedTile), TurnAction.None)
+        assertContains(state.turnActions(placedTile), TurnAction.None)
     }
 
     @Test
     fun `the current player can place their figure on the placed tile`() {
-        val turnActions = game.turnActions(placedTile)
+        val turnActions = state.turnActions(placedTile)
         assertContains(turnActions, meepleOnRoad(PlayerFigures.redMeeple))
         assertFalse(meepleOnRoad(PlayerFigures.greenMeeple) in turnActions)
     }
@@ -45,18 +45,17 @@ class TurnActionTest {
             placedElement = Tiles.Basic.A.monastery.rotated(Rotation.ROTATE_0).placed(0, 1),
             figure = PlayerFigure(figure = Abbot, player = Players.red),
         )
-        assertEquals(emptyList(), game.turnActions(placedTile).filterIsInstance<TurnAction.ScoreAbbot>())
+        assertEquals(emptyList(), state.turnActions(placedTile).filterIsInstance<TurnAction.ScoreAbbot>())
 
-        val gameWithAbbot = game.copy(
-            state = game.state.copy(
-                board = game.state.board.placeTile(
-                    placedTile = Tiles.Basic.A.tile.rotated(Rotation.ROTATE_0).placed(0, 1),
-                    placedFigures = listOf(abbot),
-                ),
+        val stateWithAbbot = state.copy(
+            board = state.board.placeTile(
+                placedTile = Tiles.Basic.A.tile.rotated(Rotation.ROTATE_0).placed(0, 1),
+                placedFigures = listOf(abbot),
             ),
         )
-        assertContains(gameWithAbbot.turnActions(placedTile), TurnAction.ScoreAbbot(figure = abbot))
-        val greenTurn = gameWithAbbot.copy(state = gameWithAbbot.state.copy(currentPlayer = Players.green))
-        assertFalse(TurnAction.ScoreAbbot(figure = abbot) in greenTurn.turnActions(placedTile))
+        assertContains(stateWithAbbot.turnActions(placedTile), TurnAction.ScoreAbbot(figure = abbot))
+        assertFalse(
+            TurnAction.ScoreAbbot(figure = abbot) in stateWithAbbot.copy(currentPlayer = Players.green).turnActions(placedTile)
+        )
     }
 }

@@ -29,19 +29,19 @@ class Engine(
     ) {
         scope.launch {
             turnMutex.withLock {
-                if (_game.value.canPlayTurn(placedTile, action)) {
+                if (_game.value.state.canPlayTurn(placedTile, action)) {
                     resolveTurn(placedTile, action)
                 }
             }
         }
     }
 
-    private fun Game.canPlayTurn(
+    private fun GameState.canPlayTurn(
         placedTile: PlacedTile,
         action: TurnAction,
     ): Boolean {
-        val turn = state.phase as? Phase.Turn ?: return false
-        val validTilePlacements = state.board.validTilePlacements(turn.tile).values.flatten()
+        val turn = phase as? Phase.Turn ?: return false
+        val validTilePlacements = board.validTilePlacements(turn.tile).values.flatten()
         if (placedTile !in validTilePlacements) return false
         val validTurnActions = turnActions(placedTile)
         return action in validTurnActions
@@ -111,7 +111,7 @@ class Engine(
                             )
                         }
                         ?: Phase.FinalScoring,
-                    currentPlayer = game.config.players.nextOf(state.currentPlayer),
+                    currentPlayer = state.config.players.nextOf(state.currentPlayer),
                 ),
             )
         }

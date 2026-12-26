@@ -49,7 +49,7 @@ class TurnPhaseStateTest {
 
     private val playedTurns = mutableListOf<Turn>()
     private val state = TurnPhaseState(
-        game = game,
+        state = game.state,
         playTurn = { placedTile, action ->
             playedTurns += Turn(placedTile, action)
         },

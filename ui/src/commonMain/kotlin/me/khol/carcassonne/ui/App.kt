@@ -60,9 +60,9 @@ fun App() {
         }
         val game by engine.game.collectAsState()
         val state = game.state
-        val phaseState = remember(game) {
+        val phaseState = remember(state) {
             TurnPhaseState(
-                game = game,
+                state = state,
                 playTurn = engine::playTurn,
             )
         }
@@ -112,14 +112,14 @@ fun App() {
                     onDismissRequest = { remainingTilesDialogOpen = false },
                 ) {
                     RemainingTilesDialogContent(
-                        allTiles = game.config.tiles,
+                        allTiles = state.config.tiles,
                         remainingTiles = state.remainingTiles,
                     )
                 }
             }
 
             PlayerListHud(
-                game = game,
+                state = state,
                 modifier = Modifier
                     .safeDrawingPadding()
                     .align(alignment = Alignment.TopStart)

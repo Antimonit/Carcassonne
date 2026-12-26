@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirst
 import me.khol.carcassonne.Element
 import me.khol.carcassonne.Game
+import me.khol.carcassonne.GameState
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.PlayerFigure
@@ -175,13 +176,13 @@ fun FigureSelectionPopup(
 @Preview
 @Composable
 fun FigureSelectionPopupPreview() {
-    fun Game.placingFigure(placedTile: PlacedTile, placedFigure: PlacedFigure? = null) =
+    fun GameState.placingFigure(placedTile: PlacedTile, placedFigure: PlacedFigure? = null) =
         TurnPhase.PlacingFigure(
             placedTile = placedTile,
-            validTilePlacements = state.board.validTilePlacements(placedTile.rotatedTile.tile),
-            validFigurePlacements = state.board.validFigurePlacements(
+            validTilePlacements = board.validTilePlacements(placedTile.rotatedTile.tile),
+            validFigurePlacements = board.validFigurePlacements(
                 placedTile = placedTile,
-                currentPlayer = state.currentPlayer,
+                currentPlayer = currentPlayer,
                 figureSupply = figureSupply,
             ),
             placedFigure = placedFigure,
@@ -201,7 +202,7 @@ fun FigureSelectionPopupPreview() {
                 figure = PlayerFigure(figure = Abbot, player = Players.green),
             )
             FigureSelectionPopupBox(
-                phase = game.placingFigure(placedTile, placedFigure),
+                phase = game.state.placingFigure(placedTile, placedFigure),
                 onPlaceFigure = {},
                 modifier = Modifier
                     .padding(64.dp)

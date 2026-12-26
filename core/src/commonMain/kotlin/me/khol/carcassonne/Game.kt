@@ -7,15 +7,9 @@ import me.khol.carcassonne.tiles.Tileset
 import kotlin.random.Random
 
 data class Game(
-    val config: GameConfig,
     val state: GameState,
     val history: History,
 ) {
-
-    val figureSupply: FigureSupply = state.board.figureSupply(
-        players = config.players,
-        maxFigureCounts = config.maxFigureCounts,
-    )
 
     companion object {
 
@@ -40,12 +34,12 @@ data class Game(
             val remainingTiles = tiles.minus(startingTile).shuffled(random)
             val board = Board.starting(startingTile = startingTile)
             return Game(
-                config = GameConfig(
-                    players = players,
-                    tiles = tiles,
-                    maxFigureCounts = maxFigureCounts,
-                ),
                 state = GameState(
+                    config = GameConfig(
+                        players = players,
+                        tiles = tiles,
+                        maxFigureCounts = maxFigureCounts,
+                    ),
                     board = board,
                     scoreboard = Scoreboard(players),
                     remainingTiles = remainingTiles,

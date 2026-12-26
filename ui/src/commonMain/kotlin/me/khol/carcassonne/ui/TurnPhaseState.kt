@@ -4,7 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import me.khol.carcassonne.Game
+import me.khol.carcassonne.GameState
 import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
@@ -14,22 +14,22 @@ import me.khol.carcassonne.validFigurePlacements
 import me.khol.carcassonne.validTilePlacements
 
 /**
- * Holds the [phase] to show for the [game], along with what the current player picks for their
+ * Holds the [phase] to show for the [state], along with what the current player picks for their
  * turn. Once they confirm the turn, it is handed over to [playTurn].
  *
  * Create a new one whenever the game changes.
  */
 @Stable
 class TurnPhaseState(
-    private val game: Game,
+    private val state: GameState,
     private val playTurn: (PlacedTile, TurnAction) -> Unit,
 ) {
 
     var phase: TurnPhase by mutableStateOf(
-        value = when (val gamePhase = game.state.phase) {
+        value = when (val gamePhase = state.phase) {
             is Phase.Turn -> TurnPhase.PlacingTile(
                 tile = gamePhase.tile,
-                validTilePlacements = game.state.board.validTilePlacements(gamePhase.tile),
+                validTilePlacements = state.board.validTilePlacements(gamePhase.tile),
             )
             is Phase.Scoring -> TurnPhase.Scoring(
                 scoringEvent = gamePhase.scoringEvent,
@@ -55,12 +55,12 @@ class TurnPhaseState(
         this.phase = TurnPhase.PlacingFigure(
             placedTile = placedTile,
             validTilePlacements = phase.validTilePlacements,
-            validFigurePlacements = game.state.board.validFigurePlacements(
+            validFigurePlacements = state.board.validFigurePlacements(
                 placedTile = placedTile,
-                currentPlayer = game.state.currentPlayer,
-                figureSupply = game.figureSupply,
+                currentPlayer = state.currentPlayer,
+                figureSupply = state.figureSupply,
             ),
-            turnActions = game.turnActions(placedTile),
+            turnActions = state.turnActions(placedTile),
         )
     }
 
