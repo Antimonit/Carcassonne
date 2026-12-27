@@ -33,37 +33,41 @@ internal class TileTest {
         edge: ElementPosition.Edge,
         splitEdges: Element.Field,
     ) = with(elements) {
+        val fields = getElements(Element.Field)
+        val roads = getElements(Element.Road)
+        val cities = getElements(Element.City)
+        val rivers = getElements(Element.River)
+
         when (tileEdge) {
             Tile.Edge.Field -> {
-                getElements(Element.Field).anyContainsAll(splitEdges.positions)
-                getElements(Element.Field).anyContainsAll(splitEdges.positions)
-                getElements(Element.Road).noneContainsAny(edge)
-                getElements(Element.City).noneContainsAny(edge)
-                getElements(Element.River).noneContainsAny(edge)
+                assertTrue(fields.anyContainsAll(splitEdges.positions))
+                assertTrue(roads.noneContainsAny(edge))
+                assertTrue(cities.noneContainsAny(edge))
+                assertTrue(rivers.noneContainsAny(edge))
             }
             Tile.Edge.Road -> {
-                getElements(Element.Field).let {
-                    splitEdges.positions.forEach { position -> it.anyContainsAll(position) }
+                splitEdges.positions.forEach { position ->
+                    assertTrue(fields.anyContainsAll(position))
                 }
-                getElements(Element.Road).anyContainsAll(edge)
-                getElements(Element.City).noneContainsAny(edge)
-                getElements(Element.River).noneContainsAny(edge)
+                assertTrue(roads.anyContainsAll(edge))
+                assertTrue(cities.noneContainsAny(edge))
+                assertTrue(rivers.noneContainsAny(edge))
             }
             Tile.Edge.City -> {
-                getElements(Element.Field).let {
-                    splitEdges.positions.forEach { position -> it.noneContainsAny(position) }
+                splitEdges.positions.forEach { position ->
+                    assertTrue(fields.noneContainsAny(position))
                 }
-                getElements(Element.Road).noneContainsAny(edge)
-                getElements(Element.City).anyContainsAll(edge)
-                getElements(Element.River).noneContainsAny(edge)
+                assertTrue(roads.noneContainsAny(edge))
+                assertTrue(cities.anyContainsAll(edge))
+                assertTrue(rivers.noneContainsAny(edge))
             }
             Tile.Edge.River -> {
-                getElements(Element.Field).let {
-                    splitEdges.positions.forEach { position -> it.anyContainsAll(position) }
+                splitEdges.positions.forEach { position ->
+                    assertTrue(fields.anyContainsAll(position))
                 }
-                getElements(Element.Road).noneContainsAny(edge)
-                getElements(Element.City).noneContainsAny(edge)
-                getElements(Element.River).anyContainsAll(edge)
+                assertTrue(roads.noneContainsAny(edge))
+                assertTrue(cities.noneContainsAny(edge))
+                assertTrue(rivers.anyContainsAll(edge))
             }
         }
     }
