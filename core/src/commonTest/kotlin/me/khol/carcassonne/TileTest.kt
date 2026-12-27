@@ -75,6 +75,6 @@ internal class TileTest {
     private fun <E : Element<ElementPosition>> Tile.checkDuplicateEdge(
         key: ElementKey<E>,
     ): Boolean = elements[key]
-        .map { it.positions }.flatten().groupingBy { it }.eachCount().entries
+        .flatMap { it.positions }.groupingBy { it }.eachCount().entries
         .none { it.value > 1 }
 }
