@@ -36,7 +36,7 @@ fun RemainingBoardSpaceCountsHints(game: Game) {
     ) {
         if (game.remainingTiles.isNotEmpty()) {
             val counts = remember(game) { game.remainingBoardSpaceCounts() }
-            counts.forEach { (coordinates, size) ->
+            counts.forEach { [coordinates, size] ->
                 key(coordinates) {
                     Box(
                         propagateMinConstraints = true,

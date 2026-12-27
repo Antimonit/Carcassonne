@@ -114,7 +114,7 @@ private fun GridLayoutPreview() {
                     GridCoordinates(0, 1) to Color.Red,
                     GridCoordinates(1, -1) to Color.Cyan,
                     GridCoordinates(1, 2) to Color.Green,
-                ).forEach { (coordinates, color) ->
+                ).forEach { [coordinates, color] ->
                     Box(
                         modifier = Modifier
                             .background(color)

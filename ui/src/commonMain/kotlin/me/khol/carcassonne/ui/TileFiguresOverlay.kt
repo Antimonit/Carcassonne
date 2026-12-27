@@ -44,7 +44,7 @@ fun TileFiguresOverlay(
     figures: List<PlacedFigure>,
     rotatedUiTile: RotatedUiTile,
 ) {
-    rotatedUiTile.rotatedUiElements.forEach { (rotatedElement, uiElement) ->
+    rotatedUiTile.rotatedUiElements.forEach { [rotatedElement, uiElement] ->
         val figurePlacement = uiElement.figurePlacement
 
         val figure: PlacedFigure? = figures.find { it.placedElement.rotatedElement == rotatedElement }

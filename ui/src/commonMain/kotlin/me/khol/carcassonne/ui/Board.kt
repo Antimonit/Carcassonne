@@ -50,7 +50,7 @@ fun Board(
         cellSpacing = tileSpacing,
         modifier = modifier,
     ) {
-        board.tiles.forEach { (coordinates, rotatedTile) ->
+        board.tiles.forEach { [coordinates, rotatedTile] ->
             val rotatedUiTile = rotatedTile.toUiTile()
             RotatedTile(
                 rotatedUiTile = rotatedUiTile,
@@ -115,7 +115,7 @@ fun Board(
                         )
                     }
                 }
-                openSpaces.forEach { (coordinates, placedTiles) ->
+                openSpaces.forEach { [coordinates, placedTiles] ->
                     if (phase.placedTile?.coordinates != coordinates) {
                         key(coordinates) {
                             Box(
@@ -151,7 +151,7 @@ fun SimpleBoard(
         cellSpacing = 4.dp,
         modifier = modifier,
     ) {
-        board.tiles.forEach { (coordinates, tile) ->
+        board.tiles.forEach { [coordinates, tile] ->
             val rotatedUiTile = tile.toUiTile()
             RotatedTile(
                 rotatedUiTile = rotatedUiTile,

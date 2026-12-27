@@ -37,7 +37,7 @@ fun TileElementsOverlay(
     rotatedUiTile.rotatedUiElements
         .mapKeys { validMeeplePlacements.getValue(it.key) }
         .filterKeys { it.isNotEmpty() }
-        .forEach { (placedFigures, uiElement) ->
+        .forEach { [placedFigures, uiElement] ->
             val shape = uiElement.shape
             val interactionSource = remember { MutableInteractionSource() }
             val hovered by interactionSource.collectIsHoveredAsState()
