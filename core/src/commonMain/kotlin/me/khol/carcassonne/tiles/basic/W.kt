@@ -2,8 +2,6 @@ package me.khol.carcassonne.tiles.basic
 
 import me.khol.carcassonne.Element.*
 import me.khol.carcassonne.Tile
-import me.khol.carcassonne.Tile.Edge.*
-import me.khol.carcassonne.Tile.Edges
 import me.khol.carcassonne.add
 import me.khol.carcassonne.elements
 
@@ -18,7 +16,6 @@ object W {
 
     val tile = Tile(
         name = "W",
-        edges = Edges(top = Field, right = Road, bottom = Road, left = Road),
         elements = elements {
             add(roadRight)
             add(roadBottom)

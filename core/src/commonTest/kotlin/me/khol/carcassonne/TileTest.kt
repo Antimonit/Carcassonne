@@ -1,80 +1,82 @@
 package me.khol.carcassonne
 
+import me.khol.carcassonne.tiles.Tiles
 import me.khol.carcassonne.tiles.basicTileset
 import me.khol.carcassonne.tiles.cropsTileset
 import me.khol.carcassonne.tiles.innsTileset
 import me.khol.carcassonne.tiles.riverTileset
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 internal class TileTest {
 
+    private val tiles = listOf(basicTileset, riverTileset, innsTileset, cropsTileset)
+        .flatMap { it.tileCounts }
+        .map { it.tile }
+
     @Test
-    fun `tile edges match tile elements`() {
-        val tiles = listOf(basicTileset, riverTileset, innsTileset, cropsTileset)
-            .flatMap { it.tileCounts }
-            .map { it.tile }
+    fun `tile edges are taken from the elements`() {
+        assertEquals(
+            expected = Tile.Edges(
+                top = Tile.Edge.City,
+                right = Tile.Edge.Road,
+                bottom = Tile.Edge.Field,
+                left = Tile.Edge.Road,
+            ),
+            actual = Tiles.Basic.D.tile.edges,
+        )
+        assertEquals(
+            expected = Tile.Edges(
+                top = Tile.Edge.City,
+                right = Tile.Edge.River,
+                bottom = Tile.Edge.Road,
+                left = Tile.Edge.River,
+            ),
+            actual = Tiles.River.BB6F2.edges,
+        )
+    }
 
+    @Test
+    fun `at most one city, road or river touches a tile side`() {
         tiles.forEach { tile ->
-            tile.checkMatches(tile.edges.top, ElementPosition.Edge.Top, Element.Field { top })
-            tile.checkMatches(tile.edges.right, ElementPosition.Edge.Right, Element.Field { right })
-            tile.checkMatches(tile.edges.bottom, ElementPosition.Edge.Bottom, Element.Field { bottom })
-            tile.checkMatches(tile.edges.left, ElementPosition.Edge.Left, Element.Field { left })
+            val positions = with(tile.elements) {
+                getElements(Element.City) + getElements(Element.Road) + getElements(Element.River)
+            }.flatten()
 
-            assertTrue(tile.checkDuplicateEdge(Element.Field))
-            assertTrue(tile.checkDuplicateEdge(Element.Road))
-            assertTrue(tile.checkDuplicateEdge(Element.City))
-            assertTrue(tile.checkDuplicateEdge(Element.River))
+            assertEquals(positions.distinct(), positions, "Tile ${tile.name}")
         }
     }
 
-    private fun Tile.checkMatches(
-        tileEdge: Tile.Edge,
-        edge: ElementPosition.Edge,
-        splitEdges: Element.Field,
-    ) = with(elements) {
-        val fields = getElements(Element.Field)
-        val roads = getElements(Element.Road)
-        val cities = getElements(Element.City)
-        val rivers = getElements(Element.River)
+    @Test
+    fun `fields touch every tile side except the city ones`() {
+        tiles.forEach { tile ->
+            val fields = tile.elements.getElements(Element.Field)
 
-        when (tileEdge) {
-            Tile.Edge.Field -> {
-                assertTrue(fields.anyContainsAll(splitEdges.positions))
-                assertTrue(roads.noneContainsAny(edge))
-                assertTrue(cities.noneContainsAny(edge))
-                assertTrue(rivers.noneContainsAny(edge))
-            }
-            Tile.Edge.Road -> {
-                splitEdges.positions.forEach { position ->
-                    assertTrue(fields.anyContainsAll(position))
+            mapOf(
+                tile.edges.top to Element.Field { top },
+                tile.edges.right to Element.Field { right },
+                tile.edges.bottom to Element.Field { bottom },
+                tile.edges.left to Element.Field { left },
+            ).forEach { (edge, side) ->
+                when (edge) {
+                    Tile.Edge.City -> assertTrue(fields.noneContainsAny(side.positions), "Tile ${tile.name}")
+                    Tile.Edge.Field -> assertTrue(fields.anyContainsAll(side.positions), "Tile ${tile.name}")
+                    Tile.Edge.Road,
+                    Tile.Edge.River -> side.positions.forEach { half ->
+                        assertTrue(fields.anyContainsAll(half), "Tile ${tile.name}")
+                    }
                 }
-                assertTrue(roads.anyContainsAll(edge))
-                assertTrue(cities.noneContainsAny(edge))
-                assertTrue(rivers.noneContainsAny(edge))
-            }
-            Tile.Edge.City -> {
-                splitEdges.positions.forEach { position ->
-                    assertTrue(fields.noneContainsAny(position))
-                }
-                assertTrue(roads.noneContainsAny(edge))
-                assertTrue(cities.anyContainsAll(edge))
-                assertTrue(rivers.noneContainsAny(edge))
-            }
-            Tile.Edge.River -> {
-                splitEdges.positions.forEach { position ->
-                    assertTrue(fields.anyContainsAll(position))
-                }
-                assertTrue(roads.noneContainsAny(edge))
-                assertTrue(cities.noneContainsAny(edge))
-                assertTrue(rivers.anyContainsAll(edge))
             }
         }
     }
 
-    private fun <E : Element<ElementPosition>> Tile.checkDuplicateEdge(
-        key: ElementKey<E>,
-    ): Boolean = elements[key]
-        .flatMap { it.positions }.groupingBy { it }.eachCount().entries
-        .none { it.value > 1 }
+    @Test
+    fun `no two fields share a tile half side`() {
+        tiles.forEach { tile ->
+            val positions = tile.elements.getElements(Element.Field).flatten()
+
+            assertEquals(positions.distinct(), positions, "Tile ${tile.name}")
+        }
+    }
 }
