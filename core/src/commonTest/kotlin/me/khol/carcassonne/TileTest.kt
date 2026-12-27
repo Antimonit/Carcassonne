@@ -7,6 +7,7 @@ import me.khol.carcassonne.tiles.innsTileset
 import me.khol.carcassonne.tiles.riverTileset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 internal class TileTest {
@@ -38,13 +39,28 @@ internal class TileTest {
     }
 
     @Test
-    fun `at most one city, road or river touches a tile side`() {
-        tiles.forEach { tile ->
-            val positions = with(tile.elements) {
-                getElements(Element.City) + getElements(Element.Road) + getElements(Element.River)
-            }.flatten()
+    fun `a tile with a city and a road on the same side cannot be created`() {
+        assertFailsWith<IllegalArgumentException> {
+            Tile(
+                name = "Invalid",
+                elements = elements {
+                    city { top }
+                    road { top + bottom }
+                },
+            )
+        }
+    }
 
-            assertEquals(positions.distinct(), positions, "Tile ${tile.name}")
+    @Test
+    fun `a tile with two roads on the same side cannot be created`() {
+        assertFailsWith<IllegalArgumentException> {
+            Tile(
+                name = "Invalid",
+                elements = elements {
+                    road { top + left }
+                    road { top + right }
+                },
+            )
         }
     }
 

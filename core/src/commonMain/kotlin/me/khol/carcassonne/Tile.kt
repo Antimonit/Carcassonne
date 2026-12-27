@@ -6,11 +6,22 @@ data class Tile(
 ) {
 
     val edges: Edges = Edges(
-        top = elements.edgeAt(ElementPosition.Edge.Top),
-        right = elements.edgeAt(ElementPosition.Edge.Right),
-        bottom = elements.edgeAt(ElementPosition.Edge.Bottom),
-        left = elements.edgeAt(ElementPosition.Edge.Left),
+        top = edgeAt(ElementPosition.Edge.Top),
+        right = edgeAt(ElementPosition.Edge.Right),
+        bottom = edgeAt(ElementPosition.Edge.Bottom),
+        left = edgeAt(ElementPosition.Edge.Left),
     )
+
+    private fun edgeAt(position: ElementPosition.Edge): Edge {
+        fun <E : Element<ElementPosition.Edge>> edges(key: ElementKey<E>, edge: Edge): List<Edge> =
+            elements[key].filter { position in it.positions }.map { edge }
+
+        val edges = edges(Element.City, Edge.City) + edges(Element.Road, Edge.Road) + edges(Element.River, Edge.River)
+        require(edges.size <= 1) {
+            "Tile $name has more than one element at $position: $edges"
+        }
+        return edges.singleOrNull() ?: Edge.Field
+    }
 
     enum class Edge {
         Field,
@@ -26,15 +37,6 @@ data class Tile(
         val left: Edge,
     )
 }
-
-private fun Elements.edgeAt(position: ElementPosition.Edge): Tile.Edge =
-    when {
-        this[Element.City].any { position in it.positions } -> Tile.Edge.City
-        this[Element.Road].any { position in it.positions } -> Tile.Edge.Road
-        this[Element.River].any { position in it.positions } -> Tile.Edge.River
-        // The Field edge is defined by the absence of any other edge element
-        else -> Tile.Edge.Field
-    }
 
 fun Tile.Edges.rotate(rotation: Rotation): Tile.Edges =
     when (rotation) {
