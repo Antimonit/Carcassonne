@@ -13,14 +13,18 @@ data class Tile(
     )
 
     private fun edgeAt(position: ElementPosition.Edge): Edge {
-        fun <E : Element<ElementPosition.Edge>> edges(key: ElementKey<E>, edge: Edge): List<Edge> =
-            elements[key].filter { position in it.positions }.map { edge }
-
-        val edges = edges(Element.City, Edge.City) + edges(Element.Road, Edge.Road) + edges(Element.River, Edge.River)
-        require(edges.size <= 1) {
-            "Tile $name has more than one element at $position: $edges"
+        val cities = elements[Element.City].count { position in it.positions }
+        val roads = elements[Element.Road].count { position in it.positions }
+        val rivers = elements[Element.River].count { position in it.positions }
+        require(cities + roads + rivers <= 1) {
+            "Tile $name has more than one element at $position"
         }
-        return edges.singleOrNull() ?: Edge.Field
+        return when {
+            cities == 1 -> Edge.City
+            roads == 1 -> Edge.Road
+            rivers == 1 -> Edge.River
+            else -> Edge.Field
+        }
     }
 
     enum class Edge {
