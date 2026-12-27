@@ -1,7 +1,6 @@
 package me.khol.carcassonne.ui
 
 import me.khol.carcassonne.Game
-import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.Rotation
@@ -21,7 +20,7 @@ import kotlin.test.assertNull
 
 class TurnPhaseStateTest {
 
-    private data class Turn(
+    private data class PlayedTurn(
         val placedTile: PlacedTile,
         val action: TurnAction,
     )
@@ -40,18 +39,18 @@ class TurnPhaseStateTest {
     ).let { game ->
         game.copy(
             state = game.state.copy(
-                phase = Phase.Turn(
+                turn = game.state.turn?.copy(
                     tile = tile,
                 ),
             ),
         )
     }
 
-    private val playedTurns = mutableListOf<Turn>()
+    private val playedTurns = mutableListOf<PlayedTurn>()
     private val state = TurnPhaseState(
         state = game.state,
         playTurn = { placedTile, action ->
-            playedTurns += Turn(placedTile, action)
+            playedTurns += PlayedTurn(placedTile, action)
         },
     )
 
@@ -98,7 +97,7 @@ class TurnPhaseStateTest {
         state.confirmTilePlacement()
         state.placeFigure(placedFigure)
         state.confirmFigurePlacement()
-        assertEquals(listOf(Turn(placedTile, TurnAction.PlaceFigure(placedFigure))), playedTurns)
+        assertEquals(listOf(PlayedTurn(placedTile, TurnAction.PlaceFigure(placedFigure))), playedTurns)
     }
 
     @Test
@@ -106,6 +105,6 @@ class TurnPhaseStateTest {
         state.placeTile(placedTile)
         state.confirmTilePlacement()
         state.confirmFigurePlacement()
-        assertEquals(listOf(Turn(placedTile, TurnAction.None)), playedTurns)
+        assertEquals(listOf(PlayedTurn(placedTile, TurnAction.None)), playedTurns)
     }
 }

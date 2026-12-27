@@ -16,6 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertNotNull
 
 class EngineTest {
 
@@ -35,7 +37,8 @@ class EngineTest {
             initialGame = game.copy(
                 state = game.state.copy(
                     remainingTiles = remainingTiles.toList(),
-                    phase = Phase.Turn(
+                    turn = Turn(
+                        player = playerRed,
                         tile = firstTile,
                     ),
                 ),
@@ -47,18 +50,18 @@ class EngineTest {
     @Test
     fun `placing a tile changes the current player`() = runTest(dispatcher) {
         val engine = engine(Tiles.Basic.D.tile, Tiles.Basic.D.tile, Tiles.Basic.D.tile)
-        assertEquals(playerRed, engine.game.value.state.currentPlayer)
+        assertEquals(playerRed, engine.game.value.state.turn?.player)
         val tile = Tiles.Basic.D.tile.rotated(Rotation.ROTATE_0)
         engine.playTurn(
             placedTile = tile.placed(1, 0)
         )
         testScheduler.runCurrent()
-        assertEquals(playerGreen, engine.game.value.state.currentPlayer)
+        assertEquals(playerGreen, engine.game.value.state.turn?.player)
         engine.playTurn(
             placedTile = tile.placed(2, 0)
         )
         testScheduler.runCurrent()
-        assertEquals(playerRed, engine.game.value.state.currentPlayer)
+        assertEquals(playerRed, engine.game.value.state.turn?.player)
     }
 
     @Test
@@ -68,7 +71,7 @@ class EngineTest {
         engine.playTurn(placedTile = placedTile)
         engine.playTurn(placedTile = placedTile)
         testScheduler.runCurrent()
-        assertEquals(playerGreen, engine.game.value.state.currentPlayer)
+        assertEquals(playerGreen, engine.game.value.state.turn?.player)
         assertEquals(1, engine.game.value.history.events.size)
     }
 
@@ -163,7 +166,7 @@ class EngineTest {
                 action = TurnAction.PlaceFigure(redFigure),
             )
             with(awaitItem()) {
-                assertIs<Phase.Turn>(state.phase)
+                assertNull(state.turn!!.scoring)
                 assertIs<History.Event.TilePlacement>(history.events.last())
             }
             expectNoEvents()
@@ -175,9 +178,9 @@ class EngineTest {
 
             // Zoom on to the green player scoring but do not update scoreboard or history yet.
             with(awaitItem()) {
-                assertIs<Phase.Scoring>(state.phase)
-                assertContains(state.phase.scoringEvent.scoringPlayers, Players.green)
-                assertIs<Road>(state.phase.scoringEvent.feature)
+                val scoring = assertNotNull(state.turn!!.scoring)
+                assertContains(scoring.scoringPlayers, Players.green)
+                assertIs<Road>(scoring.feature)
 
                 assertEquals(0, state.scoreboard.getScore(Players.red))
                 assertEquals(0, state.scoreboard.getScore(Players.green))
@@ -191,9 +194,9 @@ class EngineTest {
             // Wait for the first scoring to end, update scoreboard and history, and
             // immediately proceed to zoom on the red player scoring.
             with(awaitItem()) {
-                assertIs<Phase.Scoring>(state.phase)
-                assertContains(state.phase.scoringEvent.scoringPlayers, Players.red)
-                assertIs<City>(state.phase.scoringEvent.feature)
+                val scoring = assertNotNull(state.turn!!.scoring)
+                assertContains(scoring.scoringPlayers, Players.red)
+                assertIs<City>(scoring.feature)
 
                 assertEquals(0, state.scoreboard.getScore(Players.red))
                 assertEquals(4, state.scoreboard.getScore(Players.green))
@@ -209,7 +212,7 @@ class EngineTest {
             // Wait for the second scoring to end, update scoreboard and history, and
             // proceed with placing tile.
             with(awaitItem()) {
-                assertIs<Phase.Turn>(state.phase)
+                assertNull(state.turn!!.scoring)
 
                 assertEquals(6, state.scoreboard.getScore(Players.red))
                 assertEquals(4, state.scoreboard.getScore(Players.green))

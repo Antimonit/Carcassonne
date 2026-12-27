@@ -5,8 +5,7 @@ data class GameState(
     val board: Board,
     val scoreboard: Scoreboard,
     val remainingTiles: List<Tile>,
-    val phase: Phase,
-    val currentPlayer: Player,
+    val turn: Turn?,
 ) {
 
     val figureSupply: FigureSupply by lazy {

@@ -43,12 +43,12 @@ data class Game(
                     board = board,
                     scoreboard = Scoreboard(players),
                     remainingTiles = remainingTiles,
-                    phase = remainingTiles.firstOrNull()?.let {
-                        Phase.Turn(
+                    turn = remainingTiles.firstOrNull()?.let {
+                        Turn(
+                            player = players.first(),
                             tile = it,
                         )
-                    } ?: Phase.FinalScoring,
-                    currentPlayer = players.first(),
+                    },
                 ),
                 history = History(events = emptyList()),
             )

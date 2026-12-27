@@ -29,18 +29,21 @@ class Engine(
     ) {
         scope.launch {
             turnMutex.withLock {
-                if (_game.value.state.canPlayTurn(placedTile, action)) {
-                    resolveTurn(placedTile, action)
+                val state = _game.value.state
+                val turn = state.turn
+                if (turn != null && state.canPlayTurn(turn, placedTile, action)) {
+                    resolveTurn(turn, placedTile, action)
                 }
             }
         }
     }
 
     private fun GameState.canPlayTurn(
+        turn: Turn,
         placedTile: PlacedTile,
         action: TurnAction,
     ): Boolean {
-        val turn = phase as? Phase.Turn ?: return false
+        if (turn.scoring != null) return false
         val validTilePlacements = board.validTilePlacements(turn.tile).values.flatten()
         if (placedTile !in validTilePlacements) return false
         val validTurnActions = turnActions(placedTile)
@@ -48,6 +51,7 @@ class Engine(
     }
 
     private suspend fun resolveTurn(
+        turn: Turn,
         placedTile: PlacedTile,
         action: TurnAction,
     ) {
@@ -59,7 +63,7 @@ class Engine(
                 placedFigures = listOfNotNull(placedFigure),
             )
             val tilePlacementEvent = History.Event.TilePlacement(
-                player = state.currentPlayer,
+                player = turn.player,
                 placedTile = placedTile,
                 placedFigure = placedFigure,
                 board = placedBoard.copy(),
@@ -77,8 +81,8 @@ class Engine(
             val feature = nextGame.state.board.elementToFeature(action.figure.placedElement)
 
             val scoringEvent = History.Event.Scoring(
-                triggerPlayer = nextGame.state.currentPlayer,
-                scoringPlayers = setOf(nextGame.state.currentPlayer),
+                triggerPlayer = turn.player,
+                scoringPlayers = setOf(turn.player),
                 feature = feature,
                 figures = setOf(action.figure),
                 points = feature.points(endGame = true)!!,
@@ -93,7 +97,7 @@ class Engine(
         do {
             val scoringEvent = scoringEvent(
                 board = nextGame.state.board,
-                currentPlayer = nextGame.state.currentPlayer,
+                currentPlayer = turn.player,
             )
             if (scoringEvent != null) {
                 nextGame = nextGame.animateScoring(scoringEvent)
@@ -104,14 +108,12 @@ class Engine(
             val state = game.state
             game.copy(
                 state = state.copy(
-                    phase = state.remainingTiles.firstOrNull()
-                        ?.let { nextTile ->
-                            Phase.Turn(
-                                tile = nextTile,
-                            )
-                        }
-                        ?: Phase.FinalScoring,
-                    currentPlayer = state.config.players.nextOf(state.currentPlayer),
+                    turn = state.remainingTiles.firstOrNull()?.let { nextTile ->
+                        Turn(
+                            player = state.config.players.nextOf(turn.player),
+                            tile = nextTile,
+                        )
+                    },
                 ),
             )
         }
@@ -120,7 +122,7 @@ class Engine(
     private suspend fun Game.animateScoring(scoringEvent: History.Event.Scoring): Game {
         _game.value = this.copy(
             state = state.copy(
-                phase = Phase.Scoring(scoringEvent),
+                turn = state.turn?.copy(scoring = scoringEvent),
             ),
         )
         delay(2500)

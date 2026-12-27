@@ -55,7 +55,7 @@ class TurnActionTest {
         )
         assertContains(stateWithAbbot.turnActions(placedTile), TurnAction.ScoreAbbot(figure = abbot))
         assertFalse(
-            TurnAction.ScoreAbbot(figure = abbot) in stateWithAbbot.copy(currentPlayer = Players.green).turnActions(placedTile)
+            TurnAction.ScoreAbbot(figure = abbot) in stateWithAbbot.copy(turn = state.turn?.copy(player = Players.green)).turnActions(placedTile)
         )
     }
 }

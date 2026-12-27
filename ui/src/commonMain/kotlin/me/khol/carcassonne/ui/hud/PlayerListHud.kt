@@ -41,7 +41,7 @@ fun PlayerListHud(
             .width(IntrinsicSize.Max)
     ) {
         state.config.players.forEach { player ->
-            val isActive = state.currentPlayer == player
+            val isActive = state.turn?.player == player
             val playerColor = player.color.uiColor()
             val playerOnColor = player.color.uiOnColor()
             val elevation by animateDpAsState(if (isActive) 8.dp else 0.dp)

@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import me.khol.carcassonne.GameState
-import me.khol.carcassonne.Phase
 import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.TurnAction
@@ -26,15 +25,19 @@ class TurnPhaseState(
 ) {
 
     var phase: TurnPhase by mutableStateOf(
-        value = when (val gamePhase = state.phase) {
-            is Phase.Turn -> TurnPhase.PlacingTile(
-                tile = gamePhase.tile,
-                validTilePlacements = state.board.validTilePlacements(gamePhase.tile),
-            )
-            is Phase.Scoring -> TurnPhase.Scoring(
-                scoringEvent = gamePhase.scoringEvent,
-            )
-            is Phase.FinalScoring -> TurnPhase.FinalScoring
+        value = run {
+            val turn = state.turn
+            val scoring = turn?.scoring
+            when {
+                turn == null -> TurnPhase.FinalScoring
+                scoring != null -> TurnPhase.Scoring(
+                    scoringEvent = scoring,
+                )
+                else -> TurnPhase.PlacingTile(
+                    tile = turn.tile,
+                    validTilePlacements = state.board.validTilePlacements(turn.tile),
+                )
+            }
         }
     )
         private set
@@ -52,12 +55,13 @@ class TurnPhaseState(
     fun confirmTilePlacement() {
         val phase = phase as? TurnPhase.PlacingTile ?: return
         val placedTile = phase.placedTile ?: return
+        val turn = state.turn ?: return
         this.phase = TurnPhase.PlacingFigure(
             placedTile = placedTile,
             validTilePlacements = phase.validTilePlacements,
             validFigurePlacements = state.board.validFigurePlacements(
                 placedTile = placedTile,
-                currentPlayer = state.currentPlayer,
+                currentPlayer = turn.player,
                 figureSupply = state.figureSupply,
             ),
             turnActions = state.turnActions(placedTile),

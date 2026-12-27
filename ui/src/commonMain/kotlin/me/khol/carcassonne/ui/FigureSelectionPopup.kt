@@ -182,7 +182,7 @@ fun FigureSelectionPopupPreview() {
             validTilePlacements = board.validTilePlacements(placedTile.rotatedTile.tile),
             validFigurePlacements = board.validFigurePlacements(
                 placedTile = placedTile,
-                currentPlayer = currentPlayer,
+                currentPlayer = turn!!.player,
                 figureSupply = figureSupply,
             ),
             placedFigure = placedFigure,

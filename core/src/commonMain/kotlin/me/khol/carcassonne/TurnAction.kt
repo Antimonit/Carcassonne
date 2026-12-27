@@ -21,19 +21,21 @@ sealed interface TurnAction {
 /**
  * The actions the current player can choose from after placing the drawn tile as [placedTile].
  */
-fun GameState.turnActions(placedTile: PlacedTile): List<TurnAction> =
-    listOf(TurnAction.None) + placeFigureActions(placedTile) + scoreAbbotActions()
+fun GameState.turnActions(placedTile: PlacedTile): List<TurnAction> {
+    val player = turn?.player ?: return emptyList()
+    return listOf(TurnAction.None) + placeFigureActions(placedTile, player) + scoreAbbotActions(player)
+}
 
-private fun GameState.placeFigureActions(placedTile: PlacedTile): List<TurnAction.PlaceFigure> =
+private fun GameState.placeFigureActions(placedTile: PlacedTile, player: Player): List<TurnAction.PlaceFigure> =
     board.validFigurePlacements(
         placedTile = placedTile,
-        currentPlayer = currentPlayer,
+        currentPlayer = player,
         figureSupply = figureSupply,
     ).values.flatten()
         .map { TurnAction.PlaceFigure(placedFigure = it) }
 
-private fun GameState.scoreAbbotActions(): List<TurnAction.ScoreAbbot> =
+private fun GameState.scoreAbbotActions(player: Player): List<TurnAction.ScoreAbbot> =
     board.figures.values.flatten()
-        .filter { it.figure.player == currentPlayer }
+        .filter { it.figure.player == player }
         .filter { it.figure.figure == Abbot }
         .map { TurnAction.ScoreAbbot(figure = it) }
