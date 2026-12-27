@@ -17,7 +17,7 @@ fun <E : Element<ElementPosition.Edge>, F : Feature> Board.getEdgeFeatures(
 ): Set<F> {
     val processedElements: MutableMap<PlacedElement<E>, F> = mutableMapOf()
 
-    tiles.forEach { (coordinates, rotatedTile) ->
+    tiles.forEach { [coordinates, rotatedTile] ->
         val tileRotation = rotatedTile.rotation
         val tileElements = rotatedTile.tile.elements[key]
 
@@ -65,7 +65,7 @@ fun <E : Element<ElementPosition.SplitEdge>, F : Feature> Board.getSplitEdgeFeat
 ): Set<F> {
     val processedElements: MutableMap<PlacedElement<E>, F> = mutableMapOf()
 
-    tiles.forEach { (coordinates, rotatedTile) ->
+    tiles.forEach { [coordinates, rotatedTile] ->
         val tileRotation = rotatedTile.rotation
         val tileElements = rotatedTile.tile.elements[key]
 
@@ -107,7 +107,7 @@ fun <E : Element<ElementPosition.Center>, F : Feature> Board.getCenterFeatures(
 ): Set<F> {
     val processedElements: MutableMap<PlacedElement<E>, F> = mutableMapOf()
 
-    tiles.forEach { (coordinates, rotatedTile) ->
+    tiles.forEach { [coordinates, rotatedTile] ->
         val tileRotation = rotatedTile.rotation
         val tileElements = rotatedTile.tile.elements[key]
 
