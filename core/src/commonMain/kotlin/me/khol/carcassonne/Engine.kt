@@ -71,21 +71,17 @@ class Engine(
         }
 
         if (action is TurnAction.ScoreAbbot) {
-            val feature = nextGame.board.allFeatures.find {
-                it.placedElements.contains(action.figure.placedElement)
-            }
+            val feature = nextGame.board.elementToFeature(action.figure.placedElement)
 
-            feature?.let {
-                val scoringEvent = History.Event.Scoring(
-                    triggerPlayer = nextGame.currentPlayer,
-                    scoringPlayers = setOf(nextGame.currentPlayer),
-                    feature = feature,
-                    figures = setOf(action.figure),
-                    points = feature.points(endGame = true)!!,
-                    board = nextGame.board,
-                )
-                nextGame = nextGame.animateScoring(scoringEvent)
-            }
+            val scoringEvent = History.Event.Scoring(
+                triggerPlayer = nextGame.currentPlayer,
+                scoringPlayers = setOf(nextGame.currentPlayer),
+                feature = feature,
+                figures = setOf(action.figure),
+                points = feature.points(endGame = true)!!,
+                board = nextGame.board,
+            )
+            nextGame = nextGame.animateScoring(scoringEvent)
         }
 
         // We need to process one event at the time since in some expansions

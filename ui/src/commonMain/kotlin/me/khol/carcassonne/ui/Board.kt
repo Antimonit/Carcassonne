@@ -24,7 +24,6 @@ import me.khol.carcassonne.PlacedFigure
 import me.khol.carcassonne.PlacedTile
 import me.khol.carcassonne.Player
 import me.khol.carcassonne.Rotation
-import me.khol.carcassonne.elementToFeature
 import me.khol.carcassonne.feature.placed
 import me.khol.carcassonne.fixtures.PlayerFigures
 import me.khol.carcassonne.fixtures.Players

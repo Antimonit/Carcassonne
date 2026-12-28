@@ -39,6 +39,19 @@ data class Board(
         roadFeatures + cityFeatures + monasteryFeatures + gardenFeatures + fieldFeatures
     }
 
+    private val featureByElement: Map<PlacedElement<*>, Feature> by lazy {
+        buildMap {
+            allFeatures.forEach { feature ->
+                feature.placedElements.forEach { placedElement -> put(placedElement, feature) }
+            }
+        }
+    }
+
+    fun elementToFeature(placedElement: PlacedElement<*>): Feature =
+        requireNotNull(featureByElement[placedElement]) {
+            "Could not find element: \n$placedElement\nin any of the board features:\n${allFeatures.joinToString(separator = "\n")}"
+        }
+
     companion object {
         val empty = Board(
             tiles = emptyMap(),
@@ -157,8 +170,3 @@ fun Board.checkOccupiedFeatures(placedFigure: PlacedFigure) {
         "Cannot add a figure to an already occupied feature"
     }
 }
-
-fun Board.elementToFeature(placedElement: PlacedElement<*>): Feature =
-    requireNotNull(allFeatures.find { it.placedElements.contains(placedElement) }) {
-        "Could not find element: \n$placedElement\nin any of the board features:\n${allFeatures.joinToString(separator = "\n")}"
-    }
