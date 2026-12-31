@@ -42,7 +42,7 @@ internal class TileTest {
 
     @Test
     fun `a tile with a city and a road on the same side cannot be created`() {
-        assertFailsWith<IllegalArgumentException> {
+        val exception = assertFailsWith<IllegalArgumentException> {
             Tile(
                 name = "Invalid",
                 elements = elements {
@@ -53,11 +53,13 @@ internal class TileTest {
                 },
             )
         }
+
+        assertEquals("Tile Invalid has more than one element at Top", exception.message)
     }
 
     @Test
     fun `a tile with two roads on the same side cannot be created`() {
-        assertFailsWith<IllegalArgumentException> {
+        val exception = assertFailsWith<IllegalArgumentException> {
             Tile(
                 name = "Invalid",
                 elements = elements {
@@ -67,11 +69,13 @@ internal class TileTest {
                 },
             )
         }
+
+        assertEquals("Tile Invalid has more than one element at Top", exception.message)
     }
 
     @Test
     fun `a tile with a side half that no field touches cannot be created`() {
-        assertFailsWith<IllegalArgumentException> {
+        val exception = assertFailsWith<IllegalArgumentException> {
             Tile(
                 name = "Invalid",
                 elements = elements {
@@ -81,11 +85,13 @@ internal class TileTest {
                 },
             )
         }
+
+        assertEquals("Tile Invalid must have 1 field(s) at BottomRight, but has 0", exception.message)
     }
 
     @Test
     fun `a tile with a field on a city side cannot be created`() {
-        assertFailsWith<IllegalArgumentException> {
+        val exception = assertFailsWith<IllegalArgumentException> {
             Tile(
                 name = "Invalid",
                 elements = elements {
@@ -94,11 +100,13 @@ internal class TileTest {
                 },
             )
         }
+
+        assertEquals("Tile Invalid must have 0 field(s) at TopLeft, but has 1", exception.message)
     }
 
     @Test
     fun `a tile with two fields on the same side half cannot be created`() {
-        assertFailsWith<IllegalArgumentException> {
+        val exception = assertFailsWith<IllegalArgumentException> {
             Tile(
                 name = "Invalid",
                 elements = elements {
@@ -107,5 +115,7 @@ internal class TileTest {
                 },
             )
         }
+
+        assertEquals("Tile Invalid must have 1 field(s) at TopLeft, but has 2", exception.message)
     }
 }
