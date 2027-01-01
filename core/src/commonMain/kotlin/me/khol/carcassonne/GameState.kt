@@ -9,10 +9,12 @@ data class GameState(
     val currentPlayer: Player,
 ) {
 
-    val figureSupply: FigureSupply = board.figureSupply(
-        players = config.players,
-        maxFigureCounts = config.maxFigureCounts,
-    )
+    val figureSupply: FigureSupply by lazy {
+        board.figureSupply(
+            players = config.players,
+            maxFigureCounts = config.maxFigureCounts,
+        )
+    }
 
     fun remainingBoardSpaceCounts(): Map<Coordinates, Int> {
         return board.openSpaces.associateWith { centerSpace ->
